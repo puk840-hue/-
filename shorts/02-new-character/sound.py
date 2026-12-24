@@ -3,6 +3,7 @@ import sys,wave,array,math,random,subprocess,json,os
 import numpy as np
 import music  # 배경음악 (numpy 필요)
 BGM,DUCK=.27,.38  # 음악 크기, 말할 때 음악을 줄이는 비율
+NOMUSIC='--no-music' in sys.argv  # 목소리와 효과음만 (인스타그램 음원을 얹을 때)
 R=44100;random.seed(5);here=os.path.dirname(os.path.abspath(__file__))
 def load(i):
     raw=subprocess.check_output(['ffmpeg','-loglevel','error','-i',f'{here}/voice/{i}.wav','-af','highpass=f=70,loudnorm=I=-15:TP=-1.5','-ar',str(R),'-ac','1','-f','s16le','-'])
@@ -19,6 +20,7 @@ cue={k:[round(S[k-1]+max(0,x-V[k-1][2]),3) for x in v] for k,v in CUE.items()}
 json.dump(dict(C=C,END=END,cue=cue,lines=[dict(at=s,dur=l,env=v[1]) for s,l,v in zip(S,d,V)]),open(sys.argv[2],'w'))
 b=[0.0]*(int(R*END)+1)
 def note(t,f,v=.2,d=.5):
+    if NOMUSIC:return  # 음이 있는 소리는 다른 음원과 부딪히므로 뺌
     s=int(t*R)
     for i in range(int(d*1.6*R)):
         if s+i>=len(b):break
@@ -47,11 +49,12 @@ e=S[5]+d[5]+.1
 for i,k in enumerate((79,84,88,91)):note(e+.09*i,N(k),.15,.9)
 fx=np.array(b);fx*=.26/np.abs(fx).max();n=len(fx);bgm=music.render(C,e,END)[:n]
 bgm*=BGM/np.sqrt((bgm[int(C[1]*R):int(C[5]*R)]**2).mean())*.42
+bgm=bgm*0 if NOMUSIC else bgm
 voice=np.zeros(n);talk=np.zeros(n)
 for s,(x,_,_) in zip(S,V):s=int(s*R);x=np.array(x)[:n-s];voice[s:s+len(x)]+=x;talk[max(0,s-int(.1*R)):s+len(x)]=1
 w=int(.16*R);k=np.cumsum(np.concatenate([np.zeros(w),talk]));g=1-(1-DUCK)*(k[w:]-k[:-w])/w   # 부드럽게 줄였다 키움
 o=(bgm+fx[:,None])*g[:,None]+voice[:,None]*.95
 o*=np.minimum(1,(n-np.arange(n))/(.4*R))[:,None];o/=max(1,np.abs(o).max()/.93)
 v=int(C[1]*R);on=talk>0;db=lambda z:20*np.log10(np.sqrt((z**2).mean()))
-print('목소리 - 음악 크기 차이(dB):',round(db(voice[on]*.95)-db((bgm*g[:,None])[on].mean(1)),1))
+if not NOMUSIC:print('목소리 - 음악 크기 차이(dB):',round(db(voice[on]*.95)-db((bgm*g[:,None])[on].mean(1)),1))
 w=wave.open(sys.argv[1],'wb');w.setnchannels(2);w.setsampwidth(2);w.setframerate(R);w.writeframes((o*32767).astype('<i2').tobytes());w.close()
