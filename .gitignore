@@ -6,3 +6,6 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# 용량이 큰 편집용 영상 (motion.cjs로 다시 만들 수 있음)
+characters/ssaem/motion/*.mov
