@@ -1,0 +1,362 @@
+{
+ "title": "Build it",
+ "about": "색깔별로 뽑아 붙이기",
+ "show": "build",
+ "format": "3.149",
+ "buy": [
+  {
+   "name": "{material} 필라멘트, 갈색",
+   "parts": [
+    "base.part",
+    "hair.part",
+    "badge.part",
+    "brow.part"
+   ],
+   "note": "약 {grams as mass}: {parts}. 출력을 맡기면 필라멘트는 사지 않아도 돼요.",
+   "inputs": [
+    "material = PLA"
+   ]
+  },
+  {
+   "name": "{material} 필라멘트, 살구색",
+   "parts": [
+    "head.part",
+    "hand_left.part",
+    "hand_right.part",
+    "crumb.part",
+    "letter.part"
+   ],
+   "note": "약 {grams as mass}: {parts}.",
+   "inputs": [
+    "material = PLA"
+   ]
+  },
+  {
+   "name": "{material} 필라멘트, 겨자색",
+   "parts": [
+    "vest.part"
+   ],
+   "note": "약 {grams as mass}: {parts}.",
+   "inputs": [
+    "material = PLA"
+   ]
+  },
+  {
+   "name": "{material} 필라멘트, 연한 회청색",
+   "parts": [
+    "shirt.part",
+    "sleeve_left.part",
+    "sleeve_right.part"
+   ],
+   "note": "약 {grams as mass}: {parts}.",
+   "inputs": [
+    "material = PLA"
+   ]
+  },
+  {
+   "name": "{material} 필라멘트, 진한 회색",
+   "parts": [
+    "glasses.part"
+   ],
+   "note": "약 {grams as mass}: {parts}.",
+   "inputs": [
+    "material = PLA"
+   ]
+  },
+  {
+   "name": "{material} 필라멘트, 청록색",
+   "parts": [
+    "pencil.part"
+   ],
+   "note": "약 {grams as mass}: {parts}.",
+   "inputs": [
+    "material = PLA"
+   ]
+  },
+  {
+   "name": "{material} 필라멘트, 진갈색",
+   "parts": [
+    "eye.part",
+    "smile.part"
+   ],
+   "note": "약 {grams as mass}: {parts}.",
+   "inputs": [
+    "material = PLA"
+   ]
+  },
+  {
+   "name": "순간접착제(젤 타입)",
+   "count": 1,
+   "note": "흐르지 않는 젤이 작은 조각에 쓰기 쉬워요."
+  },
+  {
+   "name": "흰색 필라멘트 조각 (굵기 1.75 mm)",
+   "note": "손가락 한 마디면 충분해요. 3.4 mm씩 두 개 잘라 눈의 반짝임으로 써요. 없으면 흰색 펜으로 점을 찍어도 돼요.",
+   "parts": [
+    "spark.part"
+   ]
+  },
+  {
+   "name": "고운 사포 (400번)",
+   "count": 1,
+   "note": "구멍이 빡빡하거나 지지대 자국이 남을 때."
+  }
+ ],
+ "tools": [
+  "핀셋",
+  "펜치",
+  "이쑤시개",
+  "니퍼"
+ ],
+ "inputs": [
+  "30 mm <= pencil.long <= 45 mm",
+  "1.8 mm <= glasses.rim <= 3 mm"
+ ],
+ "before": [
+  {
+   "title": "출력할 곳부터 정하기",
+   "note": "프린터가 없다면 Parts에서 3MF나 STL을 받아 출력 업체나 메이커 스페이스에 맡기세요.\n재료는 PLA, 색은 부품마다 화면에 보이는 색으로 부탁하세요.\n머리카락에는 지지대가 필요하다고 꼭 알려 주세요.\n색을 나누기 어렵다면 모두 흰색으로 뽑고, 조립하기 전에 아크릴 물감으로 칠하세요. 끼우는 자리는 칠하지 마세요.",
+   "do": "laptop"
+  }
+ ],
+ "making": [
+  {
+   "parts": [
+    "hair.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "머리카락 뽑기",
+     "note": "지지대를 켜고 뽑아요. 앞머리 아래가 떠 있어요.",
+     "do": "printer_3d"
+    },
+    {
+     "title": "지지대 떼고 다듬기",
+     "note": "안쪽과 앞머리 밑의 지지대를 펜치로 조금씩 떼어요.\n조각이 튈 수 있으니 보안경을 쓰세요.\n맨 위 삐친 머리는 잡지 마세요.\n남은 자국은 사포로 문질러요.",
+     "do": {
+      "tool": "sandpaper",
+      "on": "all"
+     }
+    }
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "title": "풀 없이 먼저 맞춰 보기",
+   "note": "큰 조각부터 끼워 보고, 빡빡한 돌기는 사포로 조금만 갈아요.\n그다음부터는 접착제를 이쑤시개로 콩알보다 적게 묻혀요.\n창문을 열고, 손에 묻지 않게 하세요.\n작은 조각은 어린아이 손이 닿지 않는 곳에 두세요.",
+   "do": {
+    "tool": "dry_fit",
+    "on": [
+     "base",
+     "vest",
+     "head",
+     "hair"
+    ]
+   }
+  },
+  {
+   "title": "받침에 식빵 속면 붙이기",
+   "note": "글자가 위로, 신발 앞쪽으로 오게 내려놓아요.",
+   "moves": [
+    {
+     "add": "crumb",
+     "on": "base",
+     "from": "+z",
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "다리 위에 조끼 끼우기",
+   "note": "V자 목선이 글자와 같은 쪽을 보게 해요.\n끝까지 눌러 넣어요.",
+   "moves": [
+    {
+     "add": "vest",
+     "on": "base",
+     "from": "+z",
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "V자 목선에 셔츠 깃 붙이기",
+   "moves": [
+    {
+     "add": "shirt",
+     "on": "vest",
+     "from": "-y",
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "배지에 T를 넣어 붙이기",
+   "note": "핀셋으로 T를 배지 홈에 넣고, 배지를 조끼 홈에 붙여요.",
+   "moves": [
+    {
+     "add": "letter",
+     "on": "badge",
+     "from": "-y",
+     "glue": true
+    },
+    {
+     "add": "badge",
+     "on": "vest",
+     "from": "-y",
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "소매에 손 끼우기",
+   "note": "엄지와 새끼손가락을 편 손은 위로 굽은 소매에 끼워요.\n둘 다 납작한 면이 같은 쪽(등 쪽)에 오게 해요.",
+   "moves": [
+    {
+     "add": "hand_left",
+     "on": "sleeve_left",
+     "from": [
+      -0.643,
+      0,
+      0.766
+     ],
+     "glue": true
+    },
+    {
+     "add": "hand_right",
+     "on": "sleeve_right",
+     "from": [
+      0.985,
+      0,
+      0.174
+     ],
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "오른쪽 손에 연필 꽂기",
+   "note": "뾰족한 쪽이 위로 오게, 위에서 아래로 밀어 넣어요.\n손 아래로 조금 나오면 접착제 한 방울로 고정해요.",
+   "moves": [
+    {
+     "add": "pencil",
+     "on": "hand_right",
+     "from": [
+      0.242,
+      0,
+      0.97
+     ],
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "몸 양옆에 팔 끼우기",
+   "note": "앞에서 봤을 때 연필이 오른쪽이에요.\n네모난 돌기를 끝까지 밀고 1분쯤 잡아 주세요.",
+   "moves": [
+    {
+     "add": "sleeve_left",
+     "on": "vest",
+     "from": "-x",
+     "glue": true
+    },
+    {
+     "add": "sleeve_right",
+     "on": "vest",
+     "from": "+x",
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "눈에 하얀 반짝임 넣기",
+   "note": "흰 필라멘트를 3.4 mm로 두 개 잘라 눈 구멍에 꽂아요.\n자를 때 조각이 튀니 보안경을 쓰고, 손으로 가리세요.\n앞으로 아주 조금만 나오게 해요.",
+   "moves": [
+    {
+     "add": "spark_left",
+     "on": "eye_left",
+     "from": "-y",
+     "glue": true
+    },
+    {
+     "add": "spark_right",
+     "on": "eye_right",
+     "from": "-y",
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "얼굴에 눈, 눈썹, 입 붙이기",
+   "note": "얼굴을 눕히고 핀셋으로 하나씩 넣어요.\n눈의 하얀 점은 위쪽, 앞에서 봤을 때 오른쪽이에요.",
+   "moves": [
+    {
+     "add": [
+      "eye_left",
+      "eye_right"
+     ],
+     "on": "head",
+     "from": "-y",
+     "up": "-y",
+     "glue": true
+    },
+    {
+     "add": [
+      "brow_left",
+      "brow_right"
+     ],
+     "on": "head",
+     "from": "-y",
+     "glue": true
+    },
+    {
+     "add": "smile",
+     "on": "head",
+     "from": "-y",
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "안경 씌우기",
+   "note": "안경다리를 얼굴 옆 홈에 맞추고 앞에서 살살 눌러요.\n접착제는 홈에만 아주 조금.",
+   "moves": [
+    {
+     "add": "glasses",
+     "on": "head",
+     "from": "-y",
+     "up": "-y",
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "머리카락 덮기",
+   "note": "위에서 똑바로 내려 이마와 귀가 보이는지 확인해요.",
+   "moves": [
+    {
+     "add": "hair",
+     "on": "head",
+     "from": "+z",
+     "up": "+z",
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "몸 위에 머리 올리기",
+   "note": "목 뒤쪽의 평평한 면을 맞추면 앞을 보고 들어가요.\n끝까지 누르고, 접착제가 굳을 때까지 하루 세워 두세요.",
+   "moves": [
+    {
+     "add": "head",
+     "on": "vest",
+     "from": "+z",
+     "glue": true
+    }
+   ]
+  }
+ ]
+}

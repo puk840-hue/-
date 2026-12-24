@@ -1,0 +1,193 @@
+{
+ "title": "Try it",
+ "show": "world",
+ "format": "3.149",
+ "physics": 7,
+ "result": "simulated",
+ "place": "desk",
+ "about": "책상 위 빵쌤을 들었다 놓고, 톡 건드려 보세요",
+ "design": {
+  "at": [
+   0,
+   0,
+   0
+  ]
+ },
+ "grips": {
+  "design": {
+   "kind": "claw",
+   "at": [
+    0,
+    2,
+    78
+   ],
+   "from": [
+    0,
+    0.35,
+    1
+   ],
+   "thumb": [
+    -1,
+    0,
+    0
+   ]
+  }
+ },
+ "props": {
+  "mug": {
+   "model": "mug",
+   "at": [
+    -150,
+    70,
+    0
+   ]
+  },
+  "books": {
+   "model": "book",
+   "at": [
+    190,
+    130,
+    0
+   ],
+   "turn": [
+    0,
+    0,
+    12
+   ]
+  },
+  "book2": {
+   "model": "book",
+   "at": [
+    190,
+    130,
+    29
+   ],
+   "turn": [
+    0,
+    0,
+    -6
+   ]
+  },
+  "apple": {
+   "model": "apple",
+   "at": [
+    175,
+    105,
+    58
+   ]
+  },
+  "deskpencil": {
+   "model": "pencil",
+   "at": [
+    -40,
+    -85,
+    0
+   ],
+   "turn": [
+    0,
+    0,
+    8
+   ]
+  },
+  "eraser": {
+   "grams": "20 g",
+   "at": [
+    85,
+    -60,
+    7
+   ],
+   "turn": [
+    0,
+    0,
+    25
+   ],
+   "material": "Rubber",
+   "shapes": [
+    {
+     "box": [
+      42,
+      18,
+      13
+     ],
+     "round": 2,
+     "color": "#ff9d94"
+    }
+   ]
+  }
+ },
+ "camera": {
+  "from": [
+   -14,
+   9
+  ],
+  "at": [
+   0,
+   0,
+   62
+  ],
+  "span": 300
+ },
+ "scenes": [
+  {
+   "title": "책상 친구",
+   "seconds": 7,
+   "expect": [
+    "design stays upright",
+    "design on floor"
+   ],
+   "inputs": [
+    "80 mm <= all.zsize <= 130 mm"
+   ],
+   "steps": [
+    {
+     "t": 0.6,
+     "for": 1.6,
+     "carry": "design",
+     "to": [
+      0,
+      -20,
+      1
+     ],
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "lift": 60,
+     "button": "들었다 놓기"
+    },
+    {
+     "t": 4.2,
+     "for": 0.15,
+     "push": [
+      "design",
+      0,
+      "head.ymin",
+      "head.zmin + head.zsize / 2"
+     ],
+     "force": [
+      0,
+      "tap * 0.1 N",
+      0
+     ],
+     "button": "이마 톡 치기",
+     "reach": 10
+    }
+   ],
+   "sliders": [
+    {
+     "name": "톡 세기",
+     "id": "tap",
+     "range": [
+      1,
+      15
+     ],
+     "value": 6,
+     "step": 0.5,
+     "unit": "단계",
+     "on": "design"
+    }
+   ]
+  }
+ ]
+}

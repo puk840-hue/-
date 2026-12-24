@@ -1,0 +1,19 @@
+partdown 2
+part "눈썹" {
+  material "PLA"
+  color "#5b3a2e"
+  made by print(walls: 3, infill: 100)
+  or made by print(process: "SLA"), material "Resin" (density: 0.00115 g/mm3)
+  param side: count = 1 in -1..1
+  // The head's basic form: two overlapping balls, so the face is broad and fairly flat. g makes it larger all round.
+  let head_form = formula(g, z, is: group([ball([-7, 0, z], d: [46 + 2 * g, 52 + 2 * g, 54 + 2 * g]), ball([7, 0, z], d: [46 + 2 * g, 52 + 2 * g, 54 + 2 * g])], blend: 5))
+
+  brow = sculpt([
+    head_form(1, 67),
+    keep(slab(stroke([8.6 * side, 74.1], spline([[12.6 * side, 75.6], [16.5 * side, 73.9]]), width: 1.8), 30, on: xz, at: [0, -36, 0]))
+  ], blend: 0, detail: 0.15)
+  // Every part is drawn where it sits in the finished figure.
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  // The side that lies on the printer's bed.
+  frame print_bed = place(origin: [12.6 * side, -21, 74.6], z: [0, 1, 0])
+}

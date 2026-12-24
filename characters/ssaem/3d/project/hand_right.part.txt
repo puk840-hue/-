@@ -1,0 +1,29 @@
+partdown 2
+part "손 (연필 쥔 손)" {
+  material "PLA"
+  color "#ffd2b2"
+  made by print(walls: 3, infill: 40)
+  or made by print(process: "SLA"), material "Resin" (density: 0.00115 g/mm3)
+  hand = sculpt([
+    ball([38.97, -1.6, 33.91], d: [12, 11.6, 11.6]),
+    limb([[33.26, -1, 32.90], [38.97, -1, 33.91]], d: [6.4, 8]),
+    cut([limb([[36.97, -8, 35.91], [40.57, -8, 35.31]], d: 1.1), limb([[37.17, -8, 32.91], [40.77, -8, 32.31]], d: 1.1)], on_surface: 0)
+  ], blend: 1.2, detail: 0.2)
+  sketch back_plan on xz(-3.6) { all = rect(200, 200) }
+  flat_back = cut(back_plan, depth: 30)
+  frame wrist_in = place(origin: [18.485, -1, 30.290], z: [-0.985, 0, -0.174], x: [0, 1, 0])
+  sketch wrist_plan on wrist_in { all = circle(d: 40) }
+  wrist_cut = cut(wrist_plan, depth: 15.1)
+  // The pencil slides through here.
+  frame grip = place(origin: [43.813, -1.6, 53.309], z: [0.242, 0, 0.970], x: [1, 0, 0])
+  sketch grip_plan on grip { hole = ngon(6, across: 5.3) }
+  grip_hole = cut(grip_plan, depth: 40)
+  // Square peg into the cuff.
+  frame peg_root = place(origin: [34.836, -1, 33.178], z: [-0.985, 0, -0.174], x: [0, 1, 0])
+  sketch peg_plan on peg_root { peg = rect(3.2, 3.2) }
+  peg = extrude(peg_plan, 6)
+  // Every part is drawn where it sits in the finished figure.
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  // The side that lies on the printer's bed.
+  frame print_bed = place(origin: [38.97, 3.6, 33.91], z: [0, 1, 0])
+}

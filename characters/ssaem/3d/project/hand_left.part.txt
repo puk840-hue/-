@@ -1,0 +1,27 @@
+partdown 2
+part "손 (엄지·새끼손가락 인사)" {
+  material "PLA"
+  color "#ffd2b2"
+  made by print(walls: 3, infill: 40)
+  or made by print(process: "SLA"), material "Resin" (density: 0.00115 g/mm3)
+  hand = sculpt([
+    ball([-33.27, -1, 42.76], d: [9.8, 8, 9.8]),
+    // Thumb and little finger out.
+    limb([[-33.27, 0, 42.76], [-31, 0.6, 51]], d: [4.6, 4]),
+    limb([[-33.27, 0, 42.76], [-41.2, 0.6, 40.6]], d: [4.6, 4]),
+    cut([limb([[-35.6, -6, 42.2], [-34.2, -6, 44]], d: 1), limb([[-34, -6, 41], [-32.6, -6, 42.8]], d: 1), limb([[-32.4, -6, 39.9], [-31, -6, 41.7]], d: 1)], on_surface: 0)
+  ], blend: 1.2, detail: 0.2)
+  sketch back_plan on xz(-2.4) { all = rect(200, 200) }
+  flat_back = cut(back_plan, depth: 30)
+  frame wrist_in = place(origin: [-21.055, -1, 28.210], z: [0.643, 0, -0.766], x: [0, 1, 0])
+  sketch wrist_plan on wrist_in { all = circle(d: 40) }
+  wrist_cut = cut(wrist_plan, depth: 15.1)
+  // Square peg into the cuff.
+  frame peg_root = place(origin: [-31.729, -1, 40.926], z: [0.643, 0, -0.766], x: [0, 1, 0])
+  sketch peg_plan on peg_root { peg = rect(3.2, 3.2) }
+  peg = extrude(peg_plan, 6)
+  // Every part is drawn where it sits in the finished figure.
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  // The side that lies on the printer's bed.
+  frame print_bed = place(origin: [-33.27, 2.4, 42.76], z: [0, 1, 0])
+}

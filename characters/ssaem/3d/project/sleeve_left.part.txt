@@ -1,0 +1,32 @@
+partdown 2
+part "소매 왼쪽 (화면)" {
+  material "PLA"
+  color "#bccad8"
+  made by print(walls: 3, infill: 20)
+  or made by print(process: "SLA"), material "Resin" (density: 0.00115 g/mm3)
+  // The vest's basic form: ovals stacked up. g makes it larger all round.
+  let body_form = formula(g, is: limb([[0, 0, 12], [0, 0, 18], [0, 0, 30], [0, 0, 44], [0, 0, 49]], d: [[39 + 2 * g, 29 + 2 * g, 3], [40 + 2 * g, 30 + 2 * g, 3], [35.5 + 2 * g, 27 + 2 * g, 3], [26 + 2 * g, 21 + 2 * g, 3], [22 + 2 * g, 19 + 2 * g, 3]]))
+
+  arm = sculpt([
+    limb([[-12, -1, 35.6], [-18.5, -1, 34.8], [-24.8, -1, 32.7], [-27.75, -1, 36.20], [-30.7, -1, 39.7]], d: [8.6, 8.6, 8.6, 8.4, 8.2]),
+    // A turned-up cuff.
+    limb([[-29.67, -1, 38.47], [-31.99, -1, 41.23]], d: 9, blend: 0.4),
+    cut(body_form(0.15))
+  ], blend: 1, detail: 0.3)
+  // Flat at the back, so it prints lying down.
+  sketch back_plan on xz(-2.4) { all = rect(200, 200) }
+  flat_back = cut(back_plan, depth: 30)
+  frame wrist_out = place(origin: [-40.345, -1, 51.190], z: [-0.643, 0, 0.766], x: [0, 1, 0])
+  sketch end_plan on wrist_out { all = circle(d: 40) }
+  cuff_end = cut(end_plan, depth: 15)
+  // Starts 1 mm outside the cuff, so the socket is surely open.
+  frame wrist = place(origin: [-31.343, -1, 40.466], z: [-0.643, 0, 0.766], x: [0, 1, 0])
+  sketch socket_plan on wrist { hole = rect(3.6, 3.6) }
+  hand_socket = cut(socket_plan, depth: 6)
+  sketch peg_plan on yz(-17.8) { peg = rect(5.4, 4, center: [-0.3, 35.2]) }
+  peg = extrude(peg_plan, 8.6)
+  // Every part is drawn where it sits in the finished figure.
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  // The side that lies on the printer's bed.
+  frame print_bed = place(origin: [-24.8, 2.4, 32.7], z: [0, 1, 0])
+}

@@ -1,0 +1,21 @@
+partdown 2
+part "셔츠 깃" {
+  material "PLA"
+  color "#bccad8"
+  made by print(walls: 3, infill: 100)
+  or made by print(process: "SLA"), material "Resin" (density: 0.00115 g/mm3)
+  // The vest's basic form: ovals stacked up. g makes it larger all round.
+  let body_form = formula(g, is: limb([[0, 0, 12], [0, 0, 18], [0, 0, 30], [0, 0, 44], [0, 0, 49]], d: [[39 + 2 * g, 29 + 2 * g, 3], [40 + 2 * g, 30 + 2 * g, 3], [35.5 + 2 * g, 27 + 2 * g, 3], [26 + 2 * g, 21 + 2 * g, 3], [22 + 2 * g, 19 + 2 * g, 3]]))
+
+  front = sculpt([
+    body_form(0.1),
+    raise(slab(polygon([[-9, 47], [-4.4, 37.4], [-0.5, 42.2], [-0.5, 47]]), 20, on: xz, at: [0, -18, 0], pair: true), by: 0.8, blend: 0.4),
+    keep(slab(polygon([[-7.8, 46], [7.8, 46], [0, 30.4]], corner: [0, 0, 0.8]), 30, on: xz, at: [0, -21.4, 0]))
+  ], blend: 0, detail: 0.2)
+  sketch high_plan on xy(60) { all = rect(90, 90) }
+  flat_top = cut(high_plan, depth: 18.5)
+  // Every part is drawn where it sits in the finished figure.
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  // The side that lies on the printer's bed.
+  frame print_bed = place(origin: [0, -6.4, 38], z: [0, 1, 0])
+}

@@ -1,0 +1,23 @@
+partdown 2
+part "식빵 속면" {
+  material "PLA"
+  color "#ffd2b2"
+  made by print(walls: 3, infill: 100)
+  or made by print(process: "SLA"), material "Resin" (density: 0.00115 g/mm3)
+  // Fits the recess with 0.2 mm all round.
+  sketch slice_plan on xy(3) {
+    slice = offset(round(rect(58, 48, center: [0, -7]) + slot(from: [-20, 20], to: [20, 20], width: 26), 3), -3.8)
+    shoe = rect(12.2, 17.6, center: [8.5, -2.5], corner: [4.3, 4.3, 5.8, 5.8])
+    other = rect(12.2, 17.6, center: [-8.5, -2.5], corner: [4.3, 4.3, 5.8, 5.8])
+    outline = slice - shoe - other
+  }
+  slice = extrude(slice_plan, 2.2)
+  soft_edge = fillet(edges(slice.end, slice.side(slice)), 0.6)
+  // The name, pressed in like a toast stamp.
+  sketch name_plan on xy(5.2) { name = import("name.svg", height: 11, at: [0, -19.2]) }
+  name = cut(name_plan, depth: 0.8)
+  // Every part is drawn where it sits in the finished figure.
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  // The side that lies on the printer's bed.
+  frame print_bed = place(origin: [0, 0, 3], z: [0, 0, -1])
+}

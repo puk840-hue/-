@@ -1,0 +1,22 @@
+partdown 2
+part "초록 연필" {
+  material "PLA"
+  color "#46a890"
+  made by print(walls: 3, infill: 100)
+  or made by print(process: "SLA"), material "Resin" (density: 0.00115 g/mm3)
+  param long: length = 37 in 30..45 "연필 길이"
+  frame grip = place(origin: [36.311, -1.6, 23.239], z: [0.242, 0, 0.970], x: [1, 0, 0])
+  // Six flat sides, so it prints lying down.
+  sketch wood_plan on grip { wood = ngon(6, across: 5) }
+  wood = extrude(wood_plan, long - 6)
+  frame shoulder = place(origin: [36.311 + 0.242 * (long - 6), -1.6, 23.239 + 0.970 * (long - 6)], z: [0.242, 0, 0.970], x: [1, 0, 0])
+  sketch tip_low on shoulder { wood = ngon(6, across: 5) }
+  frame point = place(origin: [36.311 + 0.242 * long, -1.6, 23.239 + 0.970 * long], z: [0.242, 0, 0.970], x: [1, 0, 0])
+  // Blunt tip, 1.6 mm across.
+  sketch tip_high on point { lead = ngon(6, across: 1.6) }
+  tip = loft([tip_low, tip_high])
+  // Every part is drawn where it sits in the finished figure.
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  // The side that lies on the printer's bed.
+  frame print_bed = place(origin: [38.973, 0.8999999999999999, 33.909], z: [0, 1, 0])
+}

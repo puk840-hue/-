@@ -1,0 +1,13 @@
+partdown 2
+part "눈 반짝임 (흰 필라멘트 조각)" {
+  material "PLA"
+  color "#ffffff"
+  bought
+  designation "1.75 mm white PLA filament, 3.4 mm snip"
+  param side: count = 1 in -1..1
+  // Ordinary 1.75 mm filament, cut 3.4 mm long.
+  sketch snip_plan on xz(23.4) { snip = circle(d: 1.75, center: [12.6 * side + 0.9, 65.1]) }
+  snip = extrude(snip_plan, 3.4)
+  // Every part is drawn where it sits in the finished figure.
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

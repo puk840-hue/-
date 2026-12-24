@@ -1,0 +1,42 @@
+partdown 2
+part "니트 조끼" {
+  material "PLA"
+  color "#dba745"
+  made by print(walls: 3, infill: 15)
+  or made by print(process: "SLA"), material "Resin" (density: 0.00115 g/mm3)
+  // The vest's basic form: ovals stacked up. g makes it larger all round.
+  let body_form = formula(g, is: limb([[0, 0, 12], [0, 0, 18], [0, 0, 30], [0, 0, 44], [0, 0, 49]], d: [[39 + 2 * g, 29 + 2 * g, 3], [40 + 2 * g, 30 + 2 * g, 3], [35.5 + 2 * g, 27 + 2 * g, 3], [26 + 2 * g, 21 + 2 * g, 3], [22 + 2 * g, 19 + 2 * g, 3]]))
+
+  let chevron = formula(z, is: limb([[10.6, -14, z + 1.7], [12.6, -13, z], [14.6, -12, z + 1.7]], d: 1.2, pair: true))
+  knit = sculpt([
+    body_form(0),
+    // A thicker ribbed hem.
+    raise(slab(rect(90, 90), 9, on: xy, at: [0, 0, 16.3]), by: 0.7, blend: 0.7),
+    // The neckline band beside the shirt.
+    raise(slab(stroke([[-10.4, 47], [0, 27.4], [10.4, 47]], width: 3.2), 20, on: xz, at: [0, -18, 0]), by: 0.7, blend: 0.6),
+    cut([limb([[0, 0, -1.6], [0, 0, 1.2]], d: 1.2, at: plot(t, from: 0, to: 29 / 30, count: 30, at: [20.6 * cos(t * 360 deg), 15.6 * sin(t * 360 deg), 18])), chevron(24), chevron(28.2), chevron(32.4), limb([[12.6, -13, 23], [12.4, -13, 28], [12, -13, 34]], d: 1.1, pair: true)], on_surface: 0)
+  ], blend: 0.4, detail: 0.3)
+  sketch low_plan on xy(15.6) { all = rect(90, 90) }
+  flat_foot = cut(low_plan, depth: 20)
+  sketch high_plan on xy(60) { all = rect(90, 90) }
+  flat_top = cut(high_plan, depth: 18.5)
+  // The shirt front drops in from the front.
+  sketch shirt_plan on xz(40) { v = offset(polygon([[-7.8, 46], [7.8, 46], [0, 30.4]], corner: [0, 0, 0.8]), 0.2) }
+  shirt_pocket = cut(shirt_plan, depth: 33.8)
+  sketch badge_plan on xz(40) { toast = offset(round(rect(8.2, 8, center: [5.6, 22.4]) + slot(from: [2.7, 26], to: [8.5, 26], width: 4.8), 0.7), 0.15) }
+  badge_pocket = cut(badge_plan, depth: 28.6)
+  // Square armholes stop the sleeves from turning.
+  sketch arm_plan on yz(-8.8) { hole = rect(5.8, 4.4, center: [-0.3, 35.2], corner: 0.3) }
+  armhole_left = cut(arm_plan, depth: 21.2)
+  sketch arm_plan_right on yz(30) { hole = rect(5.8, 4.4, center: [-0.3, 35.2], corner: 0.3) }
+  armhole_right = cut(arm_plan_right, depth: 21.2)
+  sketch leg_plan on xy(22.6) { holes = repeat(circle(d: 6), at: [[-6.8, 0.5], [6.8, 0.5]]) }
+  leg_holes = cut(leg_plan, depth: 7.1)
+  // The neck has one flat side, so the head can only face forward.
+  sketch neck_plan on xy(40.5) { neck = circle(d: 11.6) - rect(20, 4, center: [0, 6.4]) }
+  neck = extrude(neck_plan, 8.5)
+  // Every part is drawn where it sits in the finished figure.
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  // The side that lies on the printer's bed.
+  frame print_bed = place(origin: [0, 0, 15.6], z: [0, 0, -1])
+}

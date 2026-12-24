@@ -1,0 +1,18 @@
+partdown 2
+part "눈" {
+  material "PLA"
+  color "#40302b"
+  made by print(walls: 3, infill: 100)
+  or made by print(process: "SLA"), material "Resin" (density: 0.00115 g/mm3)
+  param side: count = 1 in -1..1
+  sketch eye_plan on xz(23.4) { eye = ellipse(6, 7.4, center: [12.6 * side, 63.8]) }
+  eye = extrude(eye_plan, 3.2)
+  soft_edge = fillet(edges(eye.end, eye.sides), 0.9)
+  // A snip of white 1.75 mm filament goes in here and makes the eye shine.
+  sketch spark_plan on eye.end { spark = circle(d: 2, center: [12.6 * side + 0.9, 65.1]) }
+  spark = cut(spark_plan)
+  // Every part is drawn where it sits in the finished figure.
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  // The side that lies on the printer's bed.
+  frame print_bed = place(origin: [12.6 * side, -23.4, 63.8], z: [0, 1, 0])
+}
