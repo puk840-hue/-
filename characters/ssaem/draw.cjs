@@ -1,95 +1,127 @@
-// 사람 빵쌤 캐릭터. draw({...}) → SVG 내용(600x600). 눈·눈썹·입·팔·손·옷을 따로 바꿀 수 있음
-const K='#40302b',SKIN='#ffd2b2',SKIN2='#f2ab88',HAIR='#5b3a2e',HAIR2='#472b22',HAIR3='#855a47';
-const ln=(d,c=K,w=7,x='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`;
-const EY=262,L=237,R=363;
+// 빵쌤 캐릭터(2차 확정: reference.png 기준). draw({...}) → SVG 내용(600x600)
+// 안쪽 좌표는 reference.png의 큰 빵쌤 픽셀 좌표를 그대로 씀. 몸 가운데 x=288, 턱 y=337, 발바닥 y=521
+const SKIN='#fedbc0',SKINL='#e79c7c',HANDL='#c97f62',SOFT='#f7ad8c',HAIR='#653b2b',HAIRL='#42211a',HAIRH='#995d43',DARK='#4a2721',FRAME='#5b5260';
+const ln=(d,c=DARK,w=5,x='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`;
+const sh=(d,f,s,w=5)=>`<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}" stroke-linejoin="round"/>`;
+let uid=0;
 
-const eyes=(kind='open',look=[0,0])=>[L,R].map((x,i)=>{
- const [dx,dy]=look,s=i?-1:1;
- if(kind==='happy')return ln(`M${x-17} ${EY+7}Q${x} ${EY-19} ${x+17} ${EY+7}`,K,8);
- if(kind==='closed')return ln(`M${x-16} ${EY-1}Q${x} ${EY+13} ${x+16} ${EY-1}`,K,8);
- if(kind==='tight')return ln(`M${x-13*s} ${EY-13}L${x+11*s} ${EY}L${x-13*s} ${EY+13}`,K,8);
- const big=kind==='wide'?1.18:1,X=x+dx,Y=EY+dy;
- const e=`<ellipse cx="${X}" cy="${Y}" rx="${15*big}" ry="${18.5*big}" fill="${K}"/><circle cx="${X+5}" cy="${Y-7}" r="${6*big}" fill="#fff"/><circle cx="${X-5}" cy="${Y+8}" r="2.8" fill="#fff"/>`;
- return kind==='half'?`<clipPath id="hf${i}"><rect x="${x-30}" y="${EY-1}" width="60" height="40"/></clipPath><g clip-path="url(#hf${i})">${e}</g>`+ln(`M${x-19} ${EY-1}H${x+19}`,K,7):e}).join('');
-
-const BROW={calm:['M218 216Q236 206 254 213','M346 213Q364 206 382 216'],up:['M217 206Q236 193 255 203','M345 203Q364 193 383 206'],worry:['M218 219Q234 213 252 203','M348 203Q366 213 382 219'],firm:['M217 205Q236 207 255 216','M345 216Q364 207 383 205'],quirk:['M217 218Q236 212 255 217','M345 203Q364 190 383 203']};
+// ── 얼굴
+const EL=[228,232],ER=[351,237];
+const eyes=(kind='open',[dx,dy]=[0,0],lid=1)=>[EL,ER].map(([x,y],i)=>{
+ if(kind!=='happy'&&kind!=='half'&&lid<.4)kind='closed';
+ if(kind==='happy')return ln(`M${x-15} ${y+9}Q${x} ${y-21} ${x+15} ${y+9}`,DARK,7);
+ if(kind==='closed')return ln(`M${x-16} ${y-2}Q${x} ${y+17} ${x+16} ${y-2}`,DARK,7);
+ if(kind==='half')return `<path d="M${x-15} ${y-3}H${x+17}C${x+17} ${y+25} ${x-13} ${y+25} ${x-15} ${y-3}Z" fill="${DARK}"/><circle cx="${x-3+dx}" cy="${y+6}" r="4.5" fill="#fff"/>${ln(`M${x-22} ${y-5}H${x+21}`,DARK,7)}`;
+ const b=kind==='wide'?1.1:1,X=x+1+dx,Y=y+1+dy;
+ return `<g transform="translate(0 ${Y*(1-lid)}) scale(1 ${lid})"><ellipse cx="${X}" cy="${Y}" rx="${17*b}" ry="${19*b}" fill="${DARK}"/><circle cx="${X+4.5}" cy="${Y-7.5}" r="${6.3*b}" fill="#fff"/></g>`}).join('');
+const BROW={calm:['M211 183Q231 172 249 182','M335 184Q355 177 374 189'],up:['M210 178Q230 164 250 176','M334 179Q355 169 375 184'],worry:['M211 188Q230 186 247 176','M335 181Q351 190 372 193'],quirk:['M211 185Q230 178 250 183','M334 178Q355 166 375 182']};
+const ML='#4f1d17',MD='#932f36',TG='#e0586a';
+const mouthful=(d,ton,teeth='')=>{const i='m'+(++uid);return `<clipPath id="${i}"><path d="${d}"/></clipPath><path d="${d}" fill="${MD}"/><g clip-path="url(#${i})">${ton}${teeth}</g>`+sh(d,'none',ML,5.5)};
 const MOUTH={
- smile:ln('M276 317Q300 339 326 315'),
- open:`<path d="M270 312Q300 319 330 312Q329 351 300 351T270 312Z" fill="#8a3340" stroke="${K}" stroke-width="6" stroke-linejoin="round"/><path d="M277 316Q300 321 323 316L321 324Q300 329 279 324Z" fill="#fff"/><path d="M284 344Q300 330 316 344Q300 351 284 344Z" fill="#ff8e93"/>`,
- talk:`<path d="M280 315Q300 320 320 315Q319 339 300 339T280 315Z" fill="#8a3340" stroke="${K}" stroke-width="6" stroke-linejoin="round"/><path d="M290 334Q300 326 310 334Q300 339 290 334Z" fill="#ff8e93"/>`,
- o:`<ellipse cx="300" cy="327" rx="12" ry="15" fill="#8a3340" stroke="${K}" stroke-width="6"/>`,
- side:ln('M288 325Q303 317 318 322'),
- wavy:ln('M276 325Q284 316 292 325T308 325T324 325',K,6),
+ open:()=>mouthful('M255 280Q288 294 321 279C321 306 308 321 288 321C268 321 255 306 255 280Z',`<ellipse cx="288" cy="318" rx="22" ry="13" fill="${TG}"/>`,'<path d="M264 283Q288 292 313 282Q311 294 288 295T264 283Z" fill="#fff"/>'),
+ talk:()=>mouthful('M259 281Q288 298 317 282C316 303 304 314 288 314C271 314 261 302 259 281Z',`<ellipse cx="288" cy="309" rx="19" ry="8" fill="${TG}"/>`),
+ small:()=>mouthful('M271 286Q288 293 305 286C304 300 298 308 288 308S272 300 271 286Z',`<ellipse cx="288" cy="305" rx="12" ry="6" fill="${TG}"/>`),
+ o:()=>mouthful('M288 279C298 279 303 288 303 297S297 314 288 314S273 306 273 297S278 279 288 279Z',`<ellipse cx="288" cy="312" rx="13" ry="10" fill="${TG}"/>`),
+ smile:()=>ln('M262 284Q288 312 314 284',ML,6),
+ sad:()=>ln('M270 298Q288 281 306 298',ML,6),
+ side:()=>ln('M274 297Q290 286 304 294',ML,6),
 };
-const glasses=`<g id="glasses"><g fill="#fff" fill-opacity=".3" stroke="#6b7482" stroke-width="6"><circle cx="${L}" cy="${EY}" r="39"/><circle cx="${R}" cy="${EY}" r="39"/></g>${ln(`M${L+39} ${EY-4}Q300 ${EY-15} ${R-39} ${EY-4}M${L-39} ${EY-5}L158 ${EY-9}M${R+39} ${EY-5}L442 ${EY-9}`,'#6b7482',6)}</g>`;
-const glint=[L,R].map(x=>ln(`M${x-27} ${EY-9}Q${x-23} ${EY-23} ${x-12} ${EY-28}`,'#fff',5,'opacity=".9"')).join('');
+const head=p=>`<g id="head" transform="rotate(${(p.tilt||0)} 288 338)">
+ <path transform="rotate(${p.curl||0} 305 80)" d="M305 82C300 58 309 45 327 42" fill="none" stroke="${HAIRL}" stroke-width="15.5" stroke-linecap="round"/><path transform="rotate(${p.curl||0} 305 80)" d="M305 82C300 58 309 45 327 42" fill="none" stroke="${HAIR}" stroke-width="7" stroke-linecap="round"/>
+ ${sh('M141 213C107 214 107 270 153 270L170 262V215ZM436 224C470 226 466 285 420 282L404 274V226Z',SKIN,SKINL)}
+ ${sh('M145 205C143 245 148 262 156 276C178 317 232 337 293 337C356 337 401 316 421 284C431 266 438 240 436 210L415 120L380 94H220L165 120Z',SKIN,SKINL)}
+ <path d="M143 214L160 214V262L152 266Q143 244 143 214ZM434 224L418 224V272L424 276Q434 252 434 224Z" fill="${SKIN}"/>
+ <path d="M137 229Q129 236 134 245L143 252Q146 240 143 229ZM440 242Q448 249 444 259L432 264Q431 251 436 242Z" fill="#fdc3a4"/>
+ <g fill="#ff9c93" opacity=".82"><ellipse cx="195" cy="278" rx="20" ry="14.5"/><ellipse cx="380" cy="286" rx="20" ry="14.5"/></g>
+ ${ln('M283.500 264.500Q287 269 292.500 265.500',SOFT,6)}
+ <g fill="#fff" fill-opacity=".34"><circle cx="228" cy="232" r="39"/><circle cx="351" cy="237" r="39"/></g>
+ <g id="eyes">${eyes(p.eyes,p.look,p.lid)}</g>
+ ${ln('M202 217Q206 208 214 204M325 221Q328 213 336 208','#fff',5,'opacity=".75"')}
+ <g fill="none" stroke="${FRAME}" stroke-width="6.500" stroke-linecap="round"><circle cx="228" cy="232" r="39"/><circle cx="351" cy="237" r="39"/><path d="M267 229Q290 219 312 232M189 226L152 220M390 234L431 232.500"/></g>
+ <g id="mouth">${MOUTH[p.mouth||'talk']()}</g>
+ <g id="hair">${sh('M311 80C296 67 275 60 250 60C180 60 129 110 129 172C129 194 134 214 142 233Q144 237 146 232C148 200 165 181 190 167C240 167 291 147 316 110C312 100 311 90 311 80Z',HAIR,HAIRL)}${sh('M311 80C325 70 340 67 360 67C415 67 454 115 454 172C454 197 447 222 436 244Q434 247 433 241C432 212 423 192 403 178C360 172 330 148 316 110C312 100 311 90 311 80Z',HAIR,HAIRL)}
+ ${ln('M175.500 117.500Q195 90 232 82.500M384 94Q404 101 414.500 118.500',HAIRH,11)}${ln('M211 152Q250 148 279 121M343 128Q361 155 394 161','#4f2c21',5)}</g>
+ <g id="brows">${BROW[p.brow||'calm'].map(d=>ln(d,HAIRL,8)).join('')}</g></g>`;
 
-const head=p=>`<g id="head" transform="rotate(${p.tilt||0} 300 365)">
- <g fill="${SKIN}"><ellipse cx="149" cy="270" rx="24" ry="28"/><ellipse cx="451" cy="270" rx="24" ry="28"/></g>${ln('M143 260Q133 271 145 282M457 260Q467 271 455 282',SKIN2,6)}
- <path d="M300 104C402 104 449 170 449 252C449 324 394 370 300 370S151 324 151 252C151 170 198 104 300 104Z" fill="${SKIN}"/>
- <g fill="#ff9f92" opacity=".6"><ellipse cx="201" cy="311" rx="21" ry="12"/><ellipse cx="399" cy="311" rx="21" ry="12"/></g>
- ${glasses}<g id="eyes">${eyes(p.eyes,p.look)}</g>${glint}
- ${ln('M294 294Q301 301 308 294',SKIN2,6)}<g id="mouth">${MOUTH[p.mouth||'smile']}</g>
- <path id="hair" d="M150 268C126 226 124 150 170 112C206 80 262 74 318 96C364 72 420 84 444 122C474 164 468 228 450 268C447 236 436 214 414 200C374 192 340 170 322 128C304 168 254 192 192 198C168 210 153 236 150 268Z" fill="${HAIR}"/>
- ${ln('M318 96Q316 112 322 128',HAIR2,5)}${ln('M294 142Q262 172 216 180M346 146Q372 172 404 180',HAIR2,5)}
- ${ln('M178 146Q198 114 238 106',HAIR3,10)}${ln('M396 110Q414 116 424 130',HAIR3,8)}
- ${ln('M306 92Q304 72 322 64',HAIR,11)}
- <g id="brows">${BROW[p.brow||'calm'].map(d=>ln(d,HAIR2,9)).join('')}</g></g>`;
-
-// 손: 손목이 (0,0) 아래쪽, 위(-y)로 뻗는 방향
+// ── 손: 손목 (0,0), 위(-y)로 뻗음. 두 겹(테두리→살색)으로 그려 이음새가 없음
 const HAND={
- fist:`<circle cy="-6" r="22" fill="${SKIN}"/>${ln('M-7 -14V-5M3 -15V-6',SKIN2,4)}`,
- palm:`<g stroke="${SKIN}" stroke-width="13" stroke-linecap="round"><path d="M-12 -10L-20 -36M-3 -12L-6 -42M6 -12L9 -40M13 -8L22 -31M-14 0L-32 -11"/></g><circle cy="-6" r="21" fill="${SKIN}"/>`,
- shaka:`<g stroke="${SKIN}" stroke-width="15" stroke-linecap="round"><path d="M10 -8L33 -28M-10 -6L-36 -20"/></g><circle cy="-6" r="22" fill="${SKIN}"/>${ln('M-8 -15V-5M0 -17V-6M8 -15V-5',SKIN2,4)}`,
- point:`<path d="M2 -10V-46" stroke="${SKIN}" stroke-width="14" stroke-linecap="round"/><circle cy="-6" r="22" fill="${SKIN}"/>${ln('M-8 -12V-3M10 -14V-5',SKIN2,4)}`,
+ fist:{s:'<ellipse cy="-23" rx="25" ry="26"/>',l:'M-9 -29Q-4 -34 4 -30M-7 -18Q-1 -22 6 -18'},
+ palm:{s:'<ellipse cx="1" cy="-28" rx="25" ry="26"/><path d="M14 -34L26 -54M5 -40L8 -62M-6 -38L-11 -59M-14 -32L-29 -43" class="f"/><path d="M12 -20Q30 -22 37 -36" class="f"/>',l:'M16 -46L20 -52M-1 -47L-1 -55M-14 -43L-18 -49'},
+ shaka:{s:'<ellipse cx="1" cy="-23" rx="26" ry="28"/><path d="M11 -30L36 -48" class="t"/><path d="M-10 -24L-27 -36" class="t"/>',l:'M-10 -26L9 -24M-9 -36Q-4 -45 6 -38'},
+ point:{s:'<ellipse cy="-23" rx="25" ry="26"/><path d="M1 -36L3 -66" class="t"/>',l:'M-10 -27Q-4 -15 8 -20M4 -32L2 -20'},
 };
-// 얼굴 앞에 와도 손이 보이도록 살짝 진한 테두리를 두름
-const edged=h=>{const b=h.replace(/<path d="[^"]*" fill="none"[^>]*>/g,'');return b.replaceAll(SKIN,SKIN2).replace(/stroke-width="(\d+)"/g,(m,n)=>`stroke-width="${+n+7}"`).replace(/ r="(\d+)"/g,(m,n)=>` r="${+n+3.5}"`)+h};
+const hand=k=>{const h=HAND[k],g=(c,e)=>`<g fill="${c}" stroke="${c}" stroke-linecap="round" stroke-width="${e*2}">${h.s.replaceAll('class="f"',`fill="none" stroke-width="${17+e*2}"`).replaceAll('class="t"',`fill="none" stroke-width="${19+e*2}"`)}</g>`;
+ return `<g transform="scale(${k==='shaka'?1:1.1})">${g(HANDL,4.3)}${g(SKIN,0)}${ln(h.l,SOFT,4.5)}</g>`};
 const ITEM={
- pencil:'<path d="M-14 48V-92L0 -125L14 -92V48Z" fill="#ffd9a8"/><path d="M-14 48H14V-92H-14Z" fill="#46a890"/><path d="M-5 48H5V-92H-5Z" fill="#6cc9b1"/><path d="M-6 -111L0 -125L6 -111Z" fill="#40302b"/><rect x="-14" y="30" width="28" height="9" fill="#d8dee6"/><rect x="-14" y="39" width="28" height="20" rx="7" fill="#ff9d94"/>',
- ball:'<circle cy="-44" r="36" fill="#f08a3c"/><path d="M-36 -44H36M0 -80V-8M-25 -70Q-6 -44 -25 -18M25 -70Q6 -44 25 -18" fill="none" stroke="#7d3f17" stroke-width="4"/>',
- hammer:'<rect x="-7" y="-72" width="14" height="122" rx="6" fill="#c98e55"/><path d="M-38 -96H26Q36 -96 36 -84T26 -72H-38Z" fill="#6b7482"/><path d="M-38 -96H-24V-72H-38Z" fill="#525a66"/>',
- mic:'<rect x="-9" y="-44" width="18" height="82" rx="8" fill="#40302b"/><rect x="-18" y="-84" width="36" height="46" rx="18" fill="#a9b3c0"/><path d="M-18 -58H18" stroke="#6b7482" stroke-width="4"/>',
+ pencil:`${sh('M-16 -66L-3 -108Q0 -114 3 -108L16 -66Z','#fdd9ae','#c98444',4.500)}<path d="M-8.500 -90L-3 -108Q0 -114 3 -108L8.500 -90Q0 -86 -8.500 -90Z" fill="#3a2323" stroke="#2c1819" stroke-width="4" stroke-linejoin="round"/>${sh('M-16 -66Q-8 -60 0 -65Q8 -60 16 -66V34H-16Z','#238469','#145345',4.500)}<path d="M-5 -63Q0 -65 5 -62V34H-5Z" fill="#35a883"/>${sh('M-16 34H16V52Q16 60 8 60H-8Q-16 60 -16 52Z','#fe8589','#c84f5e',4.500)}`,
+ ball:`<g transform="translate(0 -26)"><circle r="50" fill="#fb8a2e" stroke="#8a4016" stroke-width="5"/>${ln('M-50 0H50M0 -50V50M-34 -36Q-10 0 -34 36M34 -36Q10 0 34 36','#8a4016',5)}</g>`,
+ hammer:`${sh('M-9 -62H9V52Q9 59 0 59T-9 52Z','#a9683a','#6b3a1f',4.500)}<rect x="-39" y="-92" width="76" height="36" rx="7" fill="#706c79" stroke="#423d4a" stroke-width="5"/>`,
+ mic:`${sh('M-8 -40H8L6 34H-6Z','#3d3a45','#2a2730',4)}<circle cy="-52" r="23" fill="#8f93a0" stroke="#4f505c" stroke-width="5"/>${ln('M-22 -46L22 -55','#4f505c',5)}`,
 };
-// 팔: 0=아래, 90=바깥, 180=위. [위팔각, 아래팔각, 아래팔길이]
-const arm=(side,[a,b,len=46],hand,sleeve,item,tilt=14,hr=0)=>{const d=t=>[-Math.sin(t*Math.PI/180),Math.cos(t*Math.PI/180)],S=[218,404],u=d(a),v=d(b),E=[S[0]+u[0]*44,S[1]+u[1]*44],W=[E[0]+v[0]*len,E[1]+v[1]*len];
- return `<g id="arm${side}" ${side==='R'?'transform="translate(600) scale(-1 1)"':''}>${item?`<g transform="translate(${W[0]+v[0]*18} ${W[1]+v[1]*18}) rotate(${-tilt})">${ITEM[item]}</g>`:''}<g transform="translate(${W[0]+v[0]*13} ${W[1]+v[1]*13}) rotate(${180+b+hr})">${edged(HAND[hand])}</g>
- <circle cx="${S[0]}" cy="${S[1]}" r="20" fill="${sleeve}"/><path d="M${S}L${E}L${W}" fill="none" stroke="${sleeve}" stroke-width="40" stroke-linejoin="round"/><path d="M${W[0]-v[1]*17} ${W[1]+v[0]*17}L${W[0]+v[1]*17} ${W[1]-v[0]*17}" stroke="#fff" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" transform="translate(${-v[0]*5} ${-v[1]*5})"/></g>`};
 
-const BODY='M244 352H356Q391 372 397 484Q398 508 374 508H226Q202 508 203 484Q209 372 244 352Z';
-const badge=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-19 21V1C-28 -4 -26 -21 -12 -21H12C26 -21 28 -4 19 1V21Q19 25 15 25H-15Q-19 25 -19 21Z" fill="${HAIR}"/>${ln('M-8 -8H8M0 -8V13','#fff',5.5)}</g>`;
-const collar=(c,s)=>`<path d="M250 352H350L300 432Z" fill="${c}"/><path d="M262 350L278 400L300 374L322 400L338 350Z" fill="#f7f9fb" stroke="${s}" stroke-width="3" stroke-linejoin="round"/>`;
-const vest=(()=>{const c='#dba745',d='#c08c30';return `<path d="${BODY}" fill="${c}"/>${ln('M236 412V474M364 416V474',d,4)}${[236,364].map(x=>ln([0,1,2].map(i=>`M${x-9} ${418+i*20}Q${x} ${436+i*20} ${x+9} ${418+i*20}`).join(''),d,4)).join('')}<path d="M203 482Q202 508 226 508H374Q398 508 397 482Z" fill="${d}"/>${ln('M226 490V500M246 490V500M266 490V500M286 490V500M306 490V500M326 490V500M346 490V500M366 490V500','#dba745',4)}${collar('#d5dee7','#b9c5d1')}${ln('M247 355L300 438L353 355',d,9)}`})();
+// ── 팔: 각도 0=아래, 90=바깥, 180=위. [위팔각, 아래팔각, 위팔길이, 아래팔길이]
+function arm(right,[a,b,l1=38,l2=42],h='fist',{fill,line},item,tilt=14,hr=0,down){
+ const d=t=>[-Math.sin(t*Math.PI/180),Math.cos(t*Math.PI/180)],u=d(a),v=d(b),S=[213,372],E=[S[0]+u[0]*l1,S[1]+u[1]*l1],W=[E[0]+v[0]*l2,E[1]+v[1]*l2];
+ // 어깨→손목을 한 번에 휘는 굵은 선. 팔꿈치 바깥은 둥글고 안쪽은 접힘
+ const C=[E[0]*1.7-(S[0]+W[0])*.35,E[1]*1.7-(S[1]+W[1])*.35],M=[(S[0]+2*C[0]+W[0])/4,(S[1]+2*C[1]+W[1])/4];let t=[W[0]-S[0],W[1]-S[1]];const tn=Math.hypot(...t)||1;t=[t[0]/tn,t[1]/tn];
+ const fold=b<0; // 안으로 접은 팔은 팔꿈치에서 꺾고, 아래팔 윗선이 접힌 주름으로 보임
+ const limb=(c,w,e)=>`<path d="M${S}${fold?`L${E}L`:`Q${C} `}${W[0]+v[0]*e} ${W[1]+v[1]*e}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/><circle cx="${S[0]}" cy="${S[1]}" r="${w/2+.3}" fill="${c}"/>`;
+ const m=s=>right?`<g transform="translate(576) scale(-1 1)">${s}</g>`:s,at=k=>`translate(${W[0]+v[0]*k} ${W[1]+v[1]*k})`;
+ const outer=limb(line,59,5),cuff=`<path d="M${W[0]-v[0]*5-v[1]*20} ${W[1]-v[1]*5+v[0]*20}L${W[0]-v[0]*5+v[1]*20} ${W[1]-v[1]*5-v[0]*20}" stroke="#fff" stroke-opacity=".5" stroke-width="4.500" stroke-linecap="round"/>`;
+ const inner=limb(fill,49,0)+cuff,hd=`${item?`<g transform="${at(22)} rotate(${-tilt}) scale(1.08)">${ITEM[item]}</g>`:''}<g transform="${at(1)} rotate(${180+b+hr})">${hand(h)}</g>`;
+ // 앞겹: 팔꿈치부터 손까지만 얼굴·옷 앞에 다시 그림
+ const D=[(C[0]+W[0])/2,(C[1]+W[1])/2],half=(c,w,e,k)=>`<path d="M${M[0]-t[0]*k} ${M[1]-t[1]*k}L${M}Q${D} ${W[0]+v[0]*e} ${W[1]+v[1]*e}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>`;
+ const fore=(c,w,e,cap)=>`<path d="M${E}L${W[0]+v[0]*e} ${W[1]+v[1]*e}" stroke="${c}" stroke-width="${w}"/>${cap?`<circle cx="${E[0]}" cy="${E[1]}" r="${w/2}" fill="${c}"/>`:''}`;
+ const front=m(down?hd:fold?fore(line,59,5)+fore(fill,49,0,1)+cuff+hd:half(line,59,5,0)+half(fill,49,0,1.5)+cuff+hd);
+ return {outer:m(outer),inner:m(inner),front};
+}
+
+// ── 옷
+const badge=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-17.500" y="-19" width="35" height="38" rx="8.500" fill="#5a3422" stroke="#41221a" stroke-width="4"/>${ln('M-8 -9.500H8M0 -9.500V10','#fff',5.6)}</g>`;
+const collar=`<path d="M232 326H344L288 410Z" fill="#fff"/><path d="M262 330H314Q300 346 288 346T262 330Z" fill="#fdcdb0"/>${ln('M268 366L287 349L306 366','#b3c5e0',4.500)}`;
+const VEST='M213 340Q222 331 233 331L246 334L285 398L326 336L346 333Q356 337 364 347C343 353 335 394 371 413L377 448Q379 473 352 473L208 471Q188 469 191 447L200 402C233 395 234 354 213 340Z';
+const BODY='M213 340Q222 331 233 331H346Q356 337 364 347C360 372 362 392 371 413L380 450Q381 473 356 473H212Q188 472 190 449L200 402C208 384 212 360 213 340Z';
+const wheat=(x,o)=>ln(`M${x} 388V440M${x-7} 384L${x} 395L${x+8} 386M${x-11} 405L${x} 416L${x+11} 403M${x-12} 425L${x} 437L${x+10} 425`,'#d08d2b',5,`opacity="${o}"`);
+const SH={fill:'#c3d9f2',line:'#7391bf'};
 const OUTFIT={
- vest:{sleeve:'#bccad8',body:vest+badge(332,458,.8),legs:'#7b685a'},
- apron:{sleeve:'#bccad8',legs:'#7b685a',body:`<path d="${BODY}" fill="#d5dee7"/>${collar('#d5dee7','#b9c5d1')}${ln('M258 408L250 358M342 408L350 358','#2f6f6b',13)}<path d="M252 404H348L354 428Q388 440 392 484Q394 508 374 508H226Q206 508 208 484Q212 440 246 428Z" fill="#3b8580"/><path d="M252 456H348V480Q348 494 334 494H266Q252 494 252 480Z" fill="#2f6f6b"/><path d="M270 466V438M270 438L264 446M270 438L276 446" stroke="#ffd9a8" stroke-width="10" stroke-linecap="round"/><path d="M328 466V442" stroke="#ff8a70" stroke-width="10" stroke-linecap="round"/>${badge(300,430,.72)}<path d="M252 464H348V480Q348 494 334 494H266Q252 494 252 480Z" fill="#2f6f6b"/>`},
- sport:{sleeve:'#e2574c',legs:'#34466b',body:`<path d="${BODY}" fill="#e2574c"/><path d="M262 350L300 392L338 350Z" fill="#fff"/>${ln('M250 354Q276 394 300 396Q324 394 350 354','#c5443a',13)}${ln('M300 398V506','#fff',5)}${ln('M206 486H394','#c5443a',12)}${ln('M302 408V422','#ffd34d',7)}${badge(346,444,.72)}${ln('M272 398Q300 460 328 398','#ffd34d',4)}<circle cx="300" cy="438" r="10" fill="#ffd34d"/>`},
- talk:{sleeve:'#41557c',legs:'#41557c',body:`<path d="${BODY}" fill="#4d6592"/><path d="M252 352H348L304 474H296Z" fill="#dba745"/>${collar('#d5dee7','#b9c5d1')}<path d="M250 352L228 396L250 406L240 420L298 486L262 376ZM350 352L372 396L350 406L360 420L302 486L338 376Z" fill="#41557c"/><circle cx="300" cy="494" r="6" fill="#dfe6f0"/>${badge(352,452,.58)}`},
+ vest:{sleeve:SH,pants:'#4d4450',body:`${collar}${sh(VEST,'#f4b041','none',0)}${ln('M243 345L285 407L329 347','#dd9c36',9)}${wheat(228,.9)}${wheat(346,.4)}${ln('M194 448L375 451','#d08d2b',5.500)}${ln('M215 453V468M239 453V469M263 454V470M286 454V470M306 454V470M333 454V470M354 454V469','#d9962f',5)}${sh(VEST,'none','#a9681f',6)}${badge(316,424)}`},
+ apron:{sleeve:SH,pants:'#4d4450',body:`${sh(BODY,SH.fill,SH.line,5.5)}${collar}${sh('M224 333H247L257 372H320L330 333H352C340 370 344 396 371 409L381 451Q383 473 358 473H212Q188 472 191 449L203 412C236 398 236 366 224 333Z','#238a68','#125a45',5.5)}<path d="M247 424V404Q253 396 259 404V424Z" fill="#f6cf86" stroke="#c98f3f" stroke-width="3"/><path d="M320 424V406Q325 401 330 406V424Z" fill="#f08a6a" stroke="#b9573c" stroke-width="3"/>${sh('M245 421H331V440Q330 456 314 456H262Q246 456 245 440Z','#238a68','#176b52',4.5)}${badge(288,398,.94)}`},
+ sport:{merge:1,sleeve:{fill:'#ef5350',line:'#a32b33'},pants:'#39405f',body:sh(BODY,'#ef5350','#a32b33',5.5),over:`${ln('M199 412L207 384M371 414L364 388','#a32b33',5)}<path d="M252 330H324L288 372Z" fill="#fff"/><path d="M266 330H310Q300 344 288 344T266 330Z" fill="#fdcdb0"/>${sh('M244 332L288 374L332 332L356 336Q352 360 330 364L288 374L246 364Q224 360 220 336Z','#e2474a','#a32b33',5)}${ln('M288 380V466','#fff',7)}${ln('M193 451H379','#c93c42',5)}${ln('M254 372Q264 402 288 410Q312 402 322 372','#fbbf3a',6)}<path d="M282 402H294V414H282Z" fill="#fbbf3a"/><circle cx="288" cy="422" r="12.500" fill="#ffcb3f" stroke="#e39d25" stroke-width="3.500"/>${badge(338,424,.94)}`},
+ talk:{merge:1,sleeve:{fill:'#304c98',line:'#1c2b60'},pants:'#39405f',body:sh(BODY,'#304c98','#1c2b60',5.5),over:`${ln('M199 412L207 384M371 414L364 388','#1c2b60',5)}${collar}<path d="M279 356H297L302 368L296 374L306 416L288 442L271 416L280 374L274 368Z" fill="#fdc443" stroke="#d99a28" stroke-width="3.500" stroke-linejoin="round"/>${sh('M240 331L226 366L238 376L230 386L288 452L250 332ZM334 331L350 366L338 376L346 386L288 452L326 332Z','#304c98','#1c2b60',5)}${ln('M288 452V471','#1c2b60',5)}<circle cx="289" cy="459" r="5" fill="#dfe6f4"/>${badge(341,432,.78)}`},
 };
-const legs=c=>`<path d="M268 492V538M332 492V538" stroke="${c}" stroke-width="33"/><path d="M287 553H229Q228 526 260 525H287ZM313 553H371Q372 526 340 525H313Z" fill="#493029" stroke="#493029" stroke-width="6" stroke-linejoin="round"/>${ln('M234 555H286M314 555H366','#d9c4a8',5)}`;
+const legs=c=>`${sh('M222 466H270V494H222ZM297 466H345V494H297Z',c,'#2f2833',4.500)}${sh('M200 518C196 499 212 488 226 487Q240 485 252 490Q262 488 270 489L271 514Q271 520 265 520H203Q200 520 200 518ZM367 518C371 499 355 488 341 487Q327 485 315 490Q305 488 297 489L296 514Q296 520 302 520H364Q367 520 367 518Z','#603727','#3e1e16',4.500)}`;
 
+const bang=(x,y,r,c,l=30)=>`<path transform="translate(${x} ${y}) rotate(${r}) scale(1.25 1.1)" d="M-9 ${-l/2}Q0 ${-l/2-7} 9 ${-l/2}L5 ${l/2}Q0 ${l/2+5} -5 ${l/2}Z" fill="${c}"/>`;
+const star=(x,y,r)=>`<path d="M${x} ${y-r}Q${x+r*.2} ${y-r*.2} ${x+r} ${y}Q${x+r*.2} ${y+r*.2} ${x} ${y+r}Q${x-r*.2} ${y+r*.2} ${x-r} ${y}Q${x-r*.2} ${y-r*.2} ${x} ${y-r}Z" fill="#fecb34" stroke="#fecb34" stroke-width="5" stroke-linejoin="round"/>`;
+const heart=(x,y,s,r=0)=>`<path transform="translate(${x} ${y}) rotate(${r}) scale(${s})" d="M0 30C-24 12 -34 0 -32 -14C-29 -31 -8 -33 0 -16C8 -33 29 -31 32 -14C34 0 24 12 0 30Z" fill="#fe6670" stroke="#f04f5e" stroke-width="3"/>`;
 const FX={
- bulb:`<g transform="translate(524 98) rotate(12)"><circle r="31" fill="#ffd34d"/><path d="M-13 22H13V40Q0 50 -13 40Z" fill="#8d97a5"/>${ln('M-8 0L0 9L8 0M0 9V22','#c08c30',4)}${ln('M-46 -10L-58 -14M46 -10L58 -14M0 -46V-60M-32 -34L-42 -44M32 -34L42 -44','#f0a92a',7)}</g>`,
- question:`<g transform="translate(506 112) rotate(10)">${ln('M-17 -16Q-15 -38 5 -36Q26 -32 20 -10Q14 2 2 8V20','#5b78b0',12)}<circle cx="2" cy="42" r="7.5" fill="#5b78b0"/></g>`,
- sparkle:`<g fill="#ffc53d"><path d="M108 130Q112 152 134 156Q112 160 108 182Q104 160 82 156Q104 152 108 130ZM496 96Q499 112 515 115Q499 118 496 134Q493 118 477 115Q493 112 496 96Z"/></g>`,
- shock:ln('M112 176L88 158M124 138L110 112M488 176L512 158M476 138L490 112','#e2574c',9),
- sweat:`<g transform="translate(34 -6)"><path d="M452 142C466 164 472 172 472 184A20 20 0 0 1 432 184C432 172 438 164 452 142Z" fill="#7cc5ec"/>${ln('M443 184Q444 193 452 194','#fff',4)}</g>`,
- heart:`<path transform="translate(300 456) scale(1.45) translate(-300 -466)" d="M300 500C262 472 258 440 280 436Q294 435 300 450Q306 435 320 436C342 440 338 472 300 500Z" fill="#ee5a5f" stroke="#fff" stroke-width="6"/>`,
+ bang:[95,170,()=>bang(94,157,-28,'#fecb34',34)+bang(67,187,-62,'#fecb34',34)],
+ bulb:[508,84,()=>`<g transform="translate(508 84) rotate(10) scale(.86)">${sh('M-19 40L-14 28H14L19 40L16 62Q0 74 -16 62Z','#706c79','#504a58',5)}<path d="M-18 34C-20 20 -42 10 -42 -12A42 42 0 0 1 42 -12C42 10 20 20 18 34Z" fill="#ffd54a" stroke="#fbb82c" stroke-width="5"/>${ln('M0 30V-4M-13 -14Q-14 -2 0 -3Q14 -2 13 -14','#f2991f',7)}${[-75,-42,0,42,75].map(r=>`<path transform="translate(0 -12) rotate(${r})" d="M0 -60V-72" stroke="#fecb34" stroke-width="12" stroke-linecap="round"/>`).join('')}</g>`],
+ question:[492,112,()=>`<g transform="translate(492 112) rotate(8)">${ln('M-22 -26Q-18 -52 6 -49Q32 -44 24 -20Q18 -6 2 2V14','#4a78cc',16)}<circle cx="2" cy="40" r="10" fill="#4a78cc"/></g>`],
+ sparkle:[288,120,()=>star(84,118,19)+star(488,74,21)+star(514,132,17)],
+ shock:[288,170,()=>bang(76,146,-38,'#ef4b50',36)+bang(108,120,-22,'#ef4b50',36)+bang(500,146,38,'#ef4b50',36)+bang(468,120,22,'#ef4b50',36)],
+ sweat:[474,118,()=>`<path d="M474 78C484 100 499 112 499 130A25 25 0 0 1 449 130C449 112 464 100 474 78Z" fill="#62b0f5" stroke="#3b8ee6" stroke-width="5" stroke-linejoin="round"/>${ln('M459 128Q460 139 470 142','#fff',6)}`],
+ heart:[288,270,()=>`${heart(96,280,.95,-14)}${heart(480,282,.95,14)}<g stroke="#fff" stroke-width="0"><path transform="translate(288 424) scale(1.480)" d="M0 30C-24 12 -34 0 -32 -14C-29 -31 -8 -33 0 -16C8 -33 29 -31 32 -14C34 0 24 12 0 30Z" fill="#fff" stroke="#fff" stroke-width="12" stroke-linejoin="round"/></g>${heart(288,424,1.48)}`],
 };
-function draw(p={}){const o=OUTFIT[p.outfit||'vest'],A=p.L||[28,14],B=p.R||[28,14];
- return `<ellipse cx="300" cy="556" rx="118" ry="13" fill="${K}" opacity=".14"/>${legs(o.legs)}<g id="body">${o.body}</g>${head(p)}${arm('L',A,p.handL||'fist',o.sleeve,p.itemL,p.tiltL,p.rotL)}${arm('R',B,p.handR||'fist',o.sleeve,p.itemR,p.tiltR,p.rotR)}${p.fx?FX[p.fx]:''}`}
+// 움직임용 값: lid 눈꺼풀, curl 삐친 머리, breath 숨, dy 점프, sq 눌림, fxs 효과 크기
+function draw(p={}){uid=uid%9000;const o=OUTFIT[p.outfit||'vest'],A=p.L||[30,14],B=p.R||[30,14],dn=x=>x[0]<30&&x[1]<30;
+ const l=arm(0,A,p.handL,o.sleeve,p.itemL,p.tiltL,p.rotL,dn(A)),r=arm(1,B,p.handR,o.sleeve,p.itemR,p.tiltR,p.rotR,dn(B));
+ const {breath=0,dy=0,sq=1,fxs=1}=p,s=1+dy/260;
+ const torso=o.merge?l.outer+r.outer+o.body+l.inner+r.inner+o.over:l.outer+l.inner+r.outer+r.inner+o.body;
+ const heartF=p.fx==='heart',fx=p.fx?(([x,y,f])=>`<g transform="translate(${x*(1-fxs)} ${y*(1-fxs)}) scale(${fxs})">${f()}</g>`)(FX[p.fx]):'';
+ return `<g transform="translate(12 35)"><ellipse cx="284" cy="519" rx="${137*s}" ry="${21*s}" fill="#5f8cc0" opacity=".34"/><g transform="translate(${286*(sq-1)} ${521*(1-sq)+dy}) scale(${2-sq} ${sq})">${legs(o.pants)}<g transform="translate(0 ${breath})"><g id="body">${torso}</g><g transform="translate(0 ${breath*.6})">${head(p)}</g>${heartF?fx:''}${l.front}${r.front}</g></g>${heartF?'':fx}</g>`}
 const POSES={
- main:['기본',{L:[72,140],handL:'shaka',R:[62,118],itemR:'pencil',brow:'calm',mouth:'smile'}],
- hello:['인사',{L:[96,140,40],rotL:22,handL:'palm',R:[28,10],mouth:'open',eyes:'open',brow:'up',tilt:-4}],
- joy:['신남',{L:[104,140,40],handL:'fist',R:[104,140,40],handR:'fist',mouth:'open',eyes:'happy',brow:'up',fx:'sparkle'}],
- wow:['놀람',{L:[84,124],handL:'palm',R:[84,124],handR:'palm',mouth:'o',eyes:'wide',brow:'up',fx:'shock'}],
- think:['고민',{L:[34,-72,48],handL:'fist',R:[30,-146,46],handR:'point',mouth:'side',look:[6,-7],brow:'quirk',tilt:4,fx:'question'}],
- idea:['아이디어',{L:[40,-52,40],R:[96,138,40],rotR:40,handR:'point',mouth:'open',brow:'up',look:[4,-4],fx:'bulb'}],
- teach:['설명',{L:[62,96],handL:'palm',R:[86,128],itemR:'pencil',tiltR:46,mouth:'talk',brow:'calm',look:[-3,0]}],
- tired:['지침',{L:[12,4],R:[12,4],mouth:'wavy',eyes:'half',brow:'worry',tilt:5,fx:'sweat'}],
- cheer:['응원',{L:[44,-48,34],R:[44,-48,34],mouth:'smile',eyes:'closed',brow:'calm',fx:'heart'}],
- apron:['만들기 수업',{outfit:'apron',L:[40,-52,40],R:[76,130],itemR:'hammer',mouth:'open',brow:'up'}],
- sport:['체육 수업',{outfit:'sport',L:[104,140,40],handL:'fist',R:[58,84],itemR:'ball',tiltR:0,mouth:'open',eyes:'happy',brow:'up'}],
- talk:['연수·발표',{outfit:'talk',L:[66,112],handL:'palm',R:[24,-128,42],itemR:'mic',tiltR:-10,mouth:'talk',brow:'calm'}],
+ main:['기본',{L:[75,131,38,50],handL:'shaka',R:[62,100,38,30],itemR:'pencil',tiltR:17,mouth:'talk',fx:'bang'}],
+ hello:['인사',{L:[78,132],handL:'palm',R:[20,10],mouth:'open',brow:'up',tilt:-2,fx:'bang'}],
+ joy:['신남',{L:[84,132],R:[84,132],mouth:'open',eyes:'happy',brow:'up',tilt:-2,fx:'sparkle'}],
+ wow:['놀람',{L:[84,108],handL:'palm',R:[84,108],handR:'palm',mouth:'o',brow:'up',tilt:-2,fx:'shock'}],
+ think:['고민',{L:[38,-54,54,44],R:[34,-150,48,56],handR:'point',mouth:'side',look:[4,-5],brow:'quirk',fx:'question'}],
+ idea:['아이디어',{L:[38,-48,54,46],R:[76,146],handR:'point',rotR:28,mouth:'open',brow:'up',tilt:-2,fx:'bulb'}],
+ teach:['설명',{L:[80,104],handL:'palm',R:[76,108],itemR:'pencil',tiltR:30,mouth:'talk',brow:'calm',tilt:-2}],
+ tired:['지침',{L:[14,6],R:[14,6],mouth:'sad',eyes:'half',brow:'worry',fx:'sweat'}],
+ cheer:['응원',{L:[38,-46,54,42],R:[38,-46,54,42],mouth:'smile',eyes:'closed',brow:'calm',tilt:-2,fx:'heart'}],
+ apron:['만들기 수업',{outfit:'apron',L:[38,-48,54,46],R:[70,124],itemR:'hammer',tiltR:17,mouth:'open',brow:'up',tilt:-2}],
+ sport:['체육 수업',{outfit:'sport',L:[84,134],R:[52,74,40,40],itemR:'ball',tiltR:0,mouth:'open',eyes:'happy',brow:'up',tilt:-2}],
+ talk:['연수·발표',{outfit:'talk',L:[80,104],handL:'palm',R:[36,-152,46,30],itemR:'mic',tiltR:-12,mouth:'talk',brow:'calm',tilt:-2}],
 };
 module.exports={draw,POSES};
