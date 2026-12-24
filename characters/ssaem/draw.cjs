@@ -112,6 +112,7 @@ const FX={
  question:[492,112,()=>`<g transform="translate(492 112) rotate(8)">${ln('M-22 -26Q-18 -52 6 -49Q32 -44 24 -20Q18 -6 2 2V14','#4a78cc',16)}<circle cx="2" cy="40" r="10" fill="#4a78cc"/></g>`],
  sparkle:[288,120,()=>star(84,118,19)+star(488,74,21)+star(514,132,17)],
  shock:[288,170,()=>bang(76,146,-38,'#ef4b50',36)+bang(108,120,-22,'#ef4b50',36)+bang(500,146,38,'#ef4b50',36)+bang(468,120,22,'#ef4b50',36)],
+ tear:[236,322,()=>`<g transform="translate(11 -46)"><path d="M222 330C230 344 238 351 238 362A16 16 0 0 1 206 362C206 351 214 344 222 330Z" fill="#7cc4f7" stroke="#3b8ee6" stroke-width="4" stroke-linejoin="round"/>${ln('M213 361Q214 367 219 369','#fff',4)}</g>`],
  sweat:[474,118,()=>`<path d="M474 78C484 100 499 112 499 130A25 25 0 0 1 449 130C449 112 464 100 474 78Z" fill="#62b0f5" stroke="#3b8ee6" stroke-width="5" stroke-linejoin="round"/>${ln('M459 128Q460 139 470 142','#fff',6)}`],
  heart:[288,270,()=>`${heart(96,280,.95,-14)}${heart(480,282,.95,14)}<g stroke="#fff" stroke-width="0"><path transform="translate(288 424) scale(1.480)" d="M0 30C-24 12 -34 0 -32 -14C-29 -31 -8 -33 0 -16C8 -33 29 -31 32 -14C34 0 24 12 0 30Z" fill="#fff" stroke="#fff" stroke-width="12" stroke-linejoin="round"/></g>${heart(288,424,1.48)}`],
 };
@@ -132,6 +133,8 @@ const POSES={
  teach:['설명',{L:[80,104],handL:'palm',R:[76,108],itemR:'pencil',tiltR:30,mouth:'talk',brow:'calm',tilt:-2}],
  tired:['지침',{L:[27,4,38,34],R:[27,4,38,34],mouth:'sad',eyes:'half',brow:'worry',fx:'sweat'}],
  cheer:['응원',{L:[50,-50,38,22],R:[50,-50,38,22],mouth:'smile',eyes:'closed',brow:'calm',tilt:-2,fx:'heart'}],
+ sad:['슬픔',{L:[24,2,38,34],R:[24,2,38,34],mouth:'sad',look:[0,6],brow:'worry',tilt:3,fx:'tear'}],
+ help:['도움 요청',{L:[88,152,44,50],handL:'palm',R:[27,6,38,34],mouth:'small',brow:'worry',tilt:-2,fx:'sweat'}],
  apron:['만들기 수업',{outfit:'apron',L:[48,-52,40,27],R:[70,124],itemR:'hammer',tiltR:17,mouth:'open',brow:'up',tilt:-2}],
  sport:['체육 수업',{outfit:'sport',L:[84,134],R:[52,74,40,40],itemR:'ball',tiltR:0,mouth:'open',eyes:'happy',brow:'up',tilt:-2}],
  talk:['연수·발표',{outfit:'talk',L:[80,104],handL:'palm',R:[14,-168,45,38],itemR:'mic',tiltR:-12,mouth:'talk',brow:'calm',tilt:-2}],

@@ -39,11 +39,11 @@ function details(t){ // 카메라가 안경 → 머리 → 조끼로 다가감
  const n=['동그란 안경','삐죽 솟은 머리','포근한 니트 조끼',''][i],g='g'+(++gid);
  return bg(['#ffe08a','#cfe6fb','#ffd9cf','#ffd9cf'][i])+rays(540,1000,'rgba(255,255,255,.35)',t)+`<g transform="translate(${540-x0*z} ${1010-y0*z}) scale(${z})">${draw(p).replace(/(id="|url\(#)([mc]\d+)/g,'$1'+g+'$2')}</g>`+(!n?'':cap([n],t,q[i]-.04,{y:i===2?1500:390,size:[124],fill:['#c2571a']}))}
 function faces(t){
- const T=[['joy','신날 때','#ffe08a'],['wow','놀랄 때','#ffc9c0'],['think','고민할 때','#cfe0fb'],['cheer','응원할 때','#cdeedd']],q=cue[4];
+ const T=[['joy','기쁠 때','#ffe08a'],['sad','슬플 때','#d9d3f2'],['think','고민할 때','#cfe0fb'],['help','도움이 필요할 때','#cdeedd']],q=cue[4];
  return bg('#fff8e6')+cap(['언제나 함께해요!'],t,C[3]+.12,{y:400,size:[112],fill:['#c2571a']})+T.map(([n,l,c],i)=>{const k=(t-q[i]+.06)/.3;if(k<=0)return '';const cx=290+(i%2)*500,cy=755+(i>>1)*545,s=Math.max(.01,back(k)),d=t-q[i],now=since(t,q)===i||t>q[3]+.7,o={...POSES[n][1],tilt:(POSES[n][1].tilt||0)+2*S(t,1,i*.2),breath:2*S(t,1,i*.25),fxs:1+.08*S(t,2,i*.2),curl:6*S(t,1.2,i*.2)};
-  if(n==='joy'||n==='wow')o.dy=-22*Math.max(0,Math.sin(d*Math.PI*2.2))*(d<1.4||now?1:0);if(n==='think')o.look=[4,-5+2*S(t,.8)];
-  const g=t-q[4];let up=0;if(g>-.02){up=-34*Math.abs(Math.sin((g-.05*i)*Math.PI*1.9))*(g>.05*i?1:0);o.dy=0;if(n!=='cheer')Object.assign(o,{eyes:'happy',mouth:lips(t)||'open',brow:'up'})}
-  return `<g transform="translate(${cx} ${cy+up}) scale(${s}) rotate(${mix(i%2?8:-8,0,cl(k))})"><rect x="-235" y="-260" width="470" height="520" rx="56" fill="${c}" stroke="${INK}" stroke-width="8"/>${chr(o,0,166,.76)}<text y="234" font-size="60" text-anchor="middle" fill="${INK}">${l}</text></g>`}).join('')}
+  if(n==='joy')o.dy=-22*Math.max(0,Math.sin(d*Math.PI*2.2))*(d<1.4||now?1:0);if(n==='think')o.look=[4,-5+2*S(t,.8)];if(n==='sad'){o.tilt=4+1.5*S(t,.5);o.curl=-10;o.dy=3+2*S(t,.5)}if(n==='help')o.L=[88+3*S(t,2),152+13*S(t,2),44,50];
+  const g=t-q[4];let up=0;if(g>-.02){up=-34*Math.abs(Math.sin((g-.05*i)*Math.PI*1.9))*(g>.05*i?1:0);o.dy=0;Object.assign(o,{...POSES[i%3?'cheer':'joy'][1],L:POSES[i%3?'cheer':'joy'][1].L,handL:'fist',look:[0,0],eyes:'happy',brow:'up',tilt:2*S(t,1,i*.2),mouth:lips(t)||'open',fx:i%3?'heart':'sparkle',curl:6*S(t,1.2,i*.2)})}
+  return `<g transform="translate(${cx} ${cy+up}) scale(${s}) rotate(${mix(i%2?8:-8,0,cl(k))})"><rect x="-235" y="-260" width="470" height="520" rx="56" fill="${c}" stroke="${INK}" stroke-width="8"/>${chr(o,0,166,.76)}<text y="234" font-size="${l.length>6?54:60}" text-anchor="middle" fill="${INK}">${l}</text></g>`}).join('')}
 function works(t){ // 빵쌤이 하는 일 (그림은 scenes.cjs)
  const q=cue[5],i=Math.max(0,since(t,q.map(v=>v-.08))),d=t-q[i],enter=back((d+.08)/.32),L=[['수업 앱도','뚝딱!'],['프로젝트 수업도','척척!'],['수업 자료','나눔까지!'],['함께 배움을','만들어 가요!']][i];
  return bg(['#d5def6','#d3efe2','#ffd9cf','#ffe9a8'][i])+rays(540,1050,'rgba(255,255,255,.38)',t)+(i?floor(1420,'#fff8e6',INK):'')+`<g transform="translate(0 ${(1-enter)*260})">${[SC.app1,SC.project,SC.share,SC.all][i](t,(d-.08)/.34,lips(t))}</g>`+cap(L,t,q[i]-.04,{size:[92,112]})}
