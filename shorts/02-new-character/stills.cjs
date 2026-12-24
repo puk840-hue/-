@@ -1,0 +1,8 @@
+// 장면 그림 확인용. 실행: NODE_PATH=$(npm root -g) node stills.cjs 출력폴더
+const fs=require('fs'),path=require('path'),{chromium}=require('playwright'),C=require('./scenes.cjs'),out=process.argv[2];
+const font=fs.readFileSync(path.join(__dirname,'../../characters/ssaem/font/jua-korean-400-normal.woff2')).toString('base64');
+const rays=c=>`<g transform="translate(540 1050) rotate(8)">${Array.from({length:12},(_,i)=>`<path d="M0 0L-230 -1900H230Z" transform="rotate(${i*30})" fill="${c}"/>`).join('')}</g>`;
+const cap=l=>`<g transform="translate(540 330)" text-anchor="middle" stroke="#fffdf3" stroke-width="22" stroke-linejoin="round" paint-order="stroke">${l.map((s,i)=>`<text y="${i*128}" font-size="${[92,112][i]}" fill="${['#4a2a1c','#c2571a'][i]}">${s}</text>`).join('')}</g>`;
+const L=[['1-app','#d5def6',C.app1,['수업 앱도','뚝딱!']],['2-project','#d3efe2',C.project,['프로젝트 수업도','척척!']],['3-share','#ffd9cf',C.share,['수업 자료','나눔까지!']],['4-all','#ffe9a8',C.all,['함께 배움을','만들어 가요!']]];
+(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1080,height:1920}});
+for(const [n,c,f,l] of L){await p.setContent(`<style>@font-face{font-family:Jua;src:url(data:font/woff2;base64,${font})}body{margin:0}svg{display:block}</style><svg width="1080" height="1920" font-family="Jua"><rect width="1080" height="1920" fill="${c}"/>${rays('rgba(255,255,255,.38)')}<rect y="1420" width="1080" height="500" fill="#fff8e6"/><path d="M0 1420H1080" stroke="#4a2a1c" stroke-width="8"/>${f(.1,1.5,'open')}${cap(l)}</svg>`);await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:`${out}/${n}.png`})}await b.close()})();
