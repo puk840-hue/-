@@ -1,5 +1,8 @@
-# 목소리를 시간에 맞춰 놓고 직접 합성한 음악과 효과음을 섞음. 실행: python3 sound.py 소리.wav 시간표.json
+# 목소리를 시간에 맞춰 놓고 배경음악(music.py)과 효과음을 섞음. 실행: python3 sound.py 소리.wav 시간표.json
 import sys,wave,array,math,random,subprocess,json,os
+import numpy as np
+import music  # 배경음악 (numpy 필요)
+BGM,DUCK=.27,.38  # 음악 크기, 말할 때 음악을 줄이는 비율
 R=44100;random.seed(5);here=os.path.dirname(os.path.abspath(__file__))
 def load(i):
     raw=subprocess.check_output(['ffmpeg','-loglevel','error','-i',f'{here}/voice/{i}.wav','-af','highpass=f=70,loudnorm=I=-15:TP=-1.5','-ar',str(R),'-ac','1','-f','s16le','-'])
@@ -36,27 +39,19 @@ t=.1;i=0
 while t<C[1]-.08:pop(t,120,70,.10+.16*t/C[1],.07);t+=.125 if t<C[1]-.8 else .0625
 for i,k in enumerate((72,76,79,84,88)):note(C[1]+.02+.05*i,N(k),.2,.9)
 noise(C[1],.6,.45)
-# 본편: 통통 튀는 실로폰 (분당 120박)
-CH=[(60,64,67),(57,60,64),(65,69,72),(67,71,74)];MEL=[84,79,76,79,81,79,76,72,77,81,84,81,83,79,74,79]
-t=C[1]+.5;i=0
-while t<C[5]-.1:
-    ch=CH[(i//4)%4]
-    if i%2==0:note(t,N(ch[0]-12),.16,.5)
-    else:note(t,N(ch[1]),.07,.25);note(t,N(ch[2]),.07,.25)
-    if i%4!=3:note(t,N(MEL[i%16]),.075,.4)
-    noise(t+.125,.05,.04,.9);t+=.25;i+=1
 for c in C[2:6]:noise(c-.17,.45,.36,.25,True)               # 장면 넘어가는 바람 소리
 for k in (3,4,5):
     for j,x in enumerate(cue[k]):pop(x-.03,380+90*j,760+120*j,.22);note(x,N(84+[0,4,7,12][j]),.08,.4)
 for i,k in enumerate((72,76,79,84)):note(C[5]+.05+.08*i,N(k),.16,.7)
 e=S[5]+d[5]+.1
 for i,k in enumerate((79,84,88,91)):note(e+.09*i,N(k),.15,.9)
-for k in (48,60,64,67,72):note(e+.45,N(k),.13,1.5)
-m=max(map(abs,b));b=[v/m*.42 for v in b];F=int(.5*R)
-for s,(x,_,_) in zip(S,V):
-    s=int(s*R)
-    for i,v in enumerate(x):
-        if s+i<len(b):b[s+i]=b[s+i]*.5+v*.95
-m=max(1,max(map(abs,b))/.93)
-w=wave.open(sys.argv[1],'wb');w.setnchannels(1);w.setsampwidth(2);w.setframerate(R)
-w.writeframes(array.array('h',(int(v/m*32767*min(1,(len(b)-i)/F)) for i,v in enumerate(b))).tobytes());w.close()
+fx=np.array(b);fx*=.26/np.abs(fx).max();n=len(fx);bgm=music.render(C,e,END)[:n]
+bgm*=BGM/np.sqrt((bgm[int(C[1]*R):int(C[5]*R)]**2).mean())*.42
+voice=np.zeros(n);talk=np.zeros(n)
+for s,(x,_,_) in zip(S,V):s=int(s*R);x=np.array(x)[:n-s];voice[s:s+len(x)]+=x;talk[max(0,s-int(.1*R)):s+len(x)]=1
+w=int(.16*R);k=np.cumsum(np.concatenate([np.zeros(w),talk]));g=1-(1-DUCK)*(k[w:]-k[:-w])/w   # 부드럽게 줄였다 키움
+o=(bgm+fx[:,None])*g[:,None]+voice[:,None]*.95
+o*=np.minimum(1,(n-np.arange(n))/(.4*R))[:,None];o/=max(1,np.abs(o).max()/.93)
+v=int(C[1]*R);on=talk>0;db=lambda z:20*np.log10(np.sqrt((z**2).mean()))
+print('목소리 - 음악 크기 차이(dB):',round(db(voice[on]*.95)-db((bgm*g[:,None])[on].mean(1)),1))
+w=wave.open(sys.argv[1],'wb');w.setnchannels(2);w.setsampwidth(2);w.setframerate(R);w.writeframes((o*32767).astype('<i2').tobytes());w.close()
