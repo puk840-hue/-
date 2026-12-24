@@ -61,8 +61,9 @@ const ITEM={
 
 // ── 팔: 각도 0=아래, 90=바깥, 180=위. [위팔각, 아래팔각, 위팔길이, 아래팔길이]
 // 소매 윗선은 늘 조끼 어깨 끝(T)에서, 아랫선은 진동 끝(B)에서 시작해 팔을 움직여도 조끼와 이어짐
-const T=[213,341],B=[203,403],add=(p,q,k)=>[p[0]+q[0]*k,p[1]+q[1]*k],lerp=(p,q,k)=>[p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k],cl=x=>Math.max(0,Math.min(1,x));
+const T=[213,341],add=(p,q,k)=>[p[0]+q[0]*k,p[1]+q[1]*k],lerp=(p,q,k)=>[p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k],cl=x=>Math.max(0,Math.min(1,x));
 function arm(right,[a,b,l1=38,l2=42],h='fist',{fill,line},item,tilt=14,hr=0,down){
+ const B=right?[207,411]:[203,403]; // 양쪽 진동 끝 높이가 달라 따로 맞춤
  if(b<-185)b+=360;const fold=b<0;
  const d=t=>[-Math.sin(t*Math.PI/180),Math.cos(t*Math.PI/180)],nrm=v=>[-v[1],v[0]],u=d(a),v=d(b),S=[213,372],E=add(S,u,l1),W=add(E,v,l2),n=nrm(v),nu=nrm(u);
  let ne=[n[0]+nu[0],n[1]+nu[1]];const L=Math.hypot(...ne)||1;ne=[ne[0]/L,ne[1]/L];
@@ -89,15 +90,16 @@ function arm(right,[a,b,l1=38,l2=42],h='fist',{fill,line},item,tilt=14,hr=0,down
 // ── 옷
 const badge=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-17.500" y="-19" width="35" height="38" rx="8.500" fill="#5a3422" stroke="#41221a" stroke-width="4"/>${ln('M-8 -9.500H8M0 -9.500V10','#fff',5.6)}</g>`;
 const collar=`<path d="M232 326H344L288 410Z" fill="#fff"/><path d="M262 330H314Q300 346 288 346T262 330Z" fill="#fdcdb0"/>${ln('M268 366L287 349L306 366','#b3c5e0',4.500)}`;
-const VEST=(l,r)=>{const f=(x,y,k)=>x+(y-x)*k;return `M213 340Q222 331 233 331L246 334L285 398L326 336L346 333Q356 337 364 343C${f(354,345,r)} ${f(364,354,r)} ${f(358,337,r)} ${f(388,394,r)} ${f(369,372,r)} ${f(410,406,r)}L377 448Q379 473 352 473L208 471Q188 469 191 447L${f(203,200,l)} ${f(408,402,l)}C${f(218,233,l)} ${f(386,395,l)} ${f(223,234,l)} ${f(362,354,l)} 213 340Z`};
+// 기준은 '아이디어' 자세의 조끼: 모든 자세가 같은 진동선과 은은한 무늬를 씀. 모서리만 살짝 둥글림
+const VEST='M213 340Q222 331 233 331L246 334L285 398L326 336L346 333Q356 337 364 343C345 354 337 394 365 409.500Q370.500 412.500 371.500 418L377 448Q379 473 352 473L208 471Q188 469 191 447L198.500 408.500Q200 402 206 400.500C231 392 232 356 213 340Z';
 const BODY='M213 340Q222 331 233 331H346Q356 337 364 347C360 372 362 392 371 413L380 450Q381 473 356 473H212Q188 472 190 449L200 402C208 384 212 360 213 340Z';
 const wheat=(x,o)=>ln(`M${x} 388V440M${x-7} 384L${x} 395L${x+8} 386M${x-11} 405L${x} 416L${x+11} 403M${x-12} 425L${x} 437L${x+10} 425`,'#d08d2b',5,`opacity="${o}"`);
 const SH={fill:'#c3d9f2',line:'#7391bf'};
 const OUTFIT={
- vest:{sleeve:SH,pants:'#4d4450',body:(l,r)=>`${collar}${sh(VEST(l,r),'#f4b041','none',0)}${ln('M243 345L285 407L329 347','#dd9c36',9)}${wheat(228,.9)}${wheat(346,.4)}${ln('M194 448L375 451','#d08d2b',5.500)}${ln('M215 453V468M239 453V469M263 454V470M286 454V470M306 454V470M333 454V470M354 454V469','#d9962f',5)}${sh(VEST(l,r),'none','#a9681f',6)}${badge(316,424)}`},
+ vest:{sleeve:SH,pants:'#4d4450',body:()=>`${collar}${sh(VEST,'#f4b041','none',0)}${ln('M243 345L285 407L329 347','#dd9c36',9)}${(i=>`<clipPath id="${i}"><path d="${VEST}"/></clipPath><g clip-path="url(#${i})">${wheat(230,.45)}${wheat(348,.45)}</g>`)('c'+(++uid))}${ln('M194 448L375 451','#d08d2b',5.500)}${ln('M215 453V468M239 453V469M263 454V470M286 454V470M306 454V470M333 454V470M354 454V469','#d9962f',5)}${sh(VEST,'none','#a9681f',6)}${badge(316,424)}`},
  apron:{merge:1,sleeve:SH,pants:'#4d4450',body:sh(BODY,SH.fill,SH.line,5.5),over:`${collar}${sh('M224 333H247L257 372H320L330 333H352C340 370 344 396 371 409L381 451Q383 473 358 473H212Q188 472 191 449L203 412C236 398 236 366 224 333Z','#238a68','#125a45',5.5)}<path d="M247 424V404Q253 396 259 404V424Z" fill="#f6cf86" stroke="#c98f3f" stroke-width="3"/><path d="M320 424V406Q325 401 330 406V424Z" fill="#f08a6a" stroke="#b9573c" stroke-width="3"/>${sh('M245 421H331V440Q330 456 314 456H262Q246 456 245 440Z','#238a68','#176b52',4.5)}${badge(288,398,.94)}`},
- sport:{merge:1,sleeve:{fill:'#ef5350',line:'#a32b33'},pants:'#39405f',body:sh(BODY,'#ef5350','#a32b33',5.5),over:`${ln('M199 412L207 384M371 414L364 388','#a32b33',5)}<path d="M252 330H324L288 372Z" fill="#fff"/><path d="M266 330H310Q300 344 288 344T266 330Z" fill="#fdcdb0"/>${sh('M244 332L288 374L332 332L356 336Q352 360 330 364L288 374L246 364Q224 360 220 336Z','#e2474a','#a32b33',5)}${ln('M288 380V466','#fff',7)}${ln('M193 451H379','#c93c42',5)}${ln('M254 372Q264 402 288 410Q312 402 322 372','#fbbf3a',6)}<path d="M282 402H294V414H282Z" fill="#fbbf3a"/><circle cx="288" cy="422" r="12.500" fill="#ffcb3f" stroke="#e39d25" stroke-width="3.500"/>${badge(338,424,.94)}`},
- talk:{merge:1,sleeve:{fill:'#304c98',line:'#1c2b60'},pants:'#39405f',body:sh(BODY,'#304c98','#1c2b60',5.5),over:`${ln('M199 412L207 384M371 414L364 388','#1c2b60',5)}${collar}<path d="M279 356H297L302 368L296 374L306 416L288 442L271 416L280 374L274 368Z" fill="#fdc443" stroke="#d99a28" stroke-width="3.500" stroke-linejoin="round"/>${sh('M240 331L226 366L238 376L230 386L288 452L250 332ZM334 331L350 366L338 376L346 386L288 452L326 332Z','#304c98','#1c2b60',5)}${ln('M288 452V471','#1c2b60',5)}<circle cx="289" cy="459" r="5" fill="#dfe6f4"/>${badge(341,432,.78)}`},
+ sport:{merge:1,sleeve:{fill:'#ef5350',line:'#a32b33'},pants:'#39405f',body:sh(BODY,'#ef5350','#a32b33',5.5),over:`${ln('M213 341C232 356 231 392 202 402M363 343C345 354 337 394 369 412','#a32b33',5)}<path d="M252 330H324L288 372Z" fill="#fff"/><path d="M266 330H310Q300 344 288 344T266 330Z" fill="#fdcdb0"/>${sh('M244 332L288 374L332 332L356 336Q352 360 330 364L288 374L246 364Q224 360 220 336Z','#e2474a','#a32b33',5)}${ln('M288 380V466','#fff',7)}${ln('M193 451H379','#c93c42',5)}${ln('M215 456V468M239 456V469M263 456V469M313 456V469M337 456V469M359 456V468','#d8464a',5)}${ln('M254 372Q264 402 288 410Q312 402 322 372','#fbbf3a',6)}<path d="M282 402H294V414H282Z" fill="#fbbf3a"/><circle cx="288" cy="422" r="12.500" fill="#ffcb3f" stroke="#e39d25" stroke-width="3.500"/>${badge(338,424,.94)}`},
+ talk:{merge:1,sleeve:{fill:'#304c98',line:'#1c2b60'},pants:'#39405f',body:sh(BODY,'#304c98','#1c2b60',5.5),over:`${ln('M202 402Q213 398 218 389M369 412Q360 407 355 397','#1c2b60',5)}${collar}<path d="M279 356H297L302 368L296 374L306 416L288 442L271 416L280 374L274 368Z" fill="#fdc443" stroke="#d99a28" stroke-width="3.500" stroke-linejoin="round"/>${sh('M240 331L226 366L238 376L230 386L288 452L250 332ZM334 331L350 366L338 376L346 386L288 452L326 332Z','#304c98','#1c2b60',5)}${ln('M288 452V471','#1c2b60',5)}<circle cx="289" cy="459" r="5" fill="#dfe6f4"/>${badge(341,432,.78)}`},
 };
 const legs=c=>`${sh('M222 466H270V494H222ZM297 466H345V494H297Z',c,'#2f2833',4.500)}${sh('M200 518C196 499 212 488 226 487Q240 485 252 490Q262 488 270 489L271 514Q271 520 265 520H203Q200 520 200 518ZM367 518C371 499 355 488 341 487Q327 485 315 490Q305 488 297 489L296 514Q296 520 302 520H364Q367 520 367 518Z','#603727','#3e1e16',4.500)}`;
 
@@ -117,7 +119,7 @@ const FX={
 function draw(p={}){uid=uid%9000;const o=OUTFIT[p.outfit||'vest'],A=p.L||[27,4,38,34],B=p.R||[27,4,38,34],dn=x=>x[0]<36&&x[1]<30&&x[1]>-12;
  const l=arm(0,A,p.handL,o.sleeve,p.itemL,p.tiltL,p.rotL,dn(A)),r=arm(1,B,p.handR,o.sleeve,p.itemR,p.tiltR,p.rotR,dn(B));
  const {breath=0,dy=0,sq=1,fxs=1}=p,s=1+dy/260;
- const torso=o.merge?l.outer+r.outer+o.body+l.inner+r.inner+o.over:l.outer+l.inner+r.outer+r.inner+o.body(cl((A[0]-28)/26),cl((B[0]-28)/26));
+ const torso=o.merge?l.outer+r.outer+o.body+l.inner+r.inner+o.over:l.outer+l.inner+r.outer+r.inner+o.body();
  const heartF=p.fx==='heart',fx=p.fx?(([x,y,f])=>`<g transform="translate(${x*(1-fxs)} ${y*(1-fxs)}) scale(${fxs})">${f()}</g>`)(FX[p.fx]):'';
  return `<g transform="translate(12 35)"><ellipse cx="284" cy="519" rx="${137*s}" ry="${21*s}" fill="#5f8cc0" opacity=".34"/><g transform="translate(${286*(sq-1)} ${521*(1-sq)+dy}) scale(${2-sq} ${sq})">${legs(o.pants)}<g transform="translate(0 ${breath})"><g id="body">${torso}</g><g transform="translate(0 ${breath*.6})">${head(p)}</g>${heartF?fx:''}${l.front}${r.front}</g></g>${heartF?'':fx}</g>`}
 const POSES={
