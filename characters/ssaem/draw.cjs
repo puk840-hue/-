@@ -51,7 +51,7 @@ const HAND={
  point:{s:'<ellipse cy="-23" rx="25" ry="26"/><path d="M1 -36L3 -66" class="t"/>',l:'M-10 -27Q-4 -15 8 -20M4 -32L2 -20'},
 };
 const hand=k=>{const h=HAND[k],g=(c,e)=>`<g fill="${c}" stroke="${c}" stroke-linecap="round" stroke-width="${e*2}">${h.s.replaceAll('class="f"',`fill="none" stroke-width="${17+e*2}"`).replaceAll('class="t"',`fill="none" stroke-width="${19+e*2}"`)}</g>`;
- return `<g transform="scale(${k==='shaka'?1:1.1})">${g(HANDL,4.3)}${g(SKIN,0)}${ln(h.l,SOFT,4.5)}</g>`};
+ return `<g transform="scale(${k==='shaka'?1:1.04})">${g(HANDL,4.3)}${g(SKIN,0)}${ln(h.l,SOFT,4.5)}</g>`};
 const ITEM={
  pencil:`${sh('M-16 -66L-3 -108Q0 -114 3 -108L16 -66Z','#fdd9ae','#c98444',4.500)}<path d="M-8.500 -90L-3 -108Q0 -114 3 -108L8.500 -90Q0 -86 -8.500 -90Z" fill="#3a2323" stroke="#2c1819" stroke-width="4" stroke-linejoin="round"/>${sh('M-16 -66Q-8 -60 0 -65Q8 -60 16 -66V34H-16Z','#238469','#145345',4.500)}<path d="M-5 -63Q0 -65 5 -62V34H-5Z" fill="#35a883"/>${sh('M-16 34H16V52Q16 60 8 60H-8Q-16 60 -16 52Z','#fe8589','#c84f5e',4.500)}`,
  ball:`<g transform="translate(0 -26)"><circle r="50" fill="#fb8a2e" stroke="#8a4016" stroke-width="5"/>${ln('M-50 0H50M0 -50V50M-34 -36Q-10 0 -34 36M34 -36Q10 0 34 36','#8a4016',5)}</g>`,
@@ -60,32 +60,42 @@ const ITEM={
 };
 
 // ── 팔: 각도 0=아래, 90=바깥, 180=위. [위팔각, 아래팔각, 위팔길이, 아래팔길이]
+// 소매 윗선은 늘 조끼 어깨 끝(T)에서, 아랫선은 진동 끝(B)에서 시작해 팔을 움직여도 조끼와 이어짐
+const T=[213,341],B=[203,403],add=(p,q,k)=>[p[0]+q[0]*k,p[1]+q[1]*k],lerp=(p,q,k)=>[p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k],cl=x=>Math.max(0,Math.min(1,x));
 function arm(right,[a,b,l1=38,l2=42],h='fist',{fill,line},item,tilt=14,hr=0,down){
- const d=t=>[-Math.sin(t*Math.PI/180),Math.cos(t*Math.PI/180)],u=d(a),v=d(b),S=[213,372],E=[S[0]+u[0]*l1,S[1]+u[1]*l1],W=[E[0]+v[0]*l2,E[1]+v[1]*l2];
- // 어깨→손목을 한 번에 휘는 굵은 선. 팔꿈치 바깥은 둥글고 안쪽은 접힘
- const C=[E[0]*1.7-(S[0]+W[0])*.35,E[1]*1.7-(S[1]+W[1])*.35],M=[(S[0]+2*C[0]+W[0])/4,(S[1]+2*C[1]+W[1])/4];let t=[W[0]-S[0],W[1]-S[1]];const tn=Math.hypot(...t)||1;t=[t[0]/tn,t[1]/tn];
- const fold=b<0; // 안으로 접은 팔은 팔꿈치에서 꺾고, 아래팔 윗선이 접힌 주름으로 보임
- const limb=(c,w,e)=>`<path d="M${S}${fold?`L${E}L`:`Q${C} `}${W[0]+v[0]*e} ${W[1]+v[1]*e}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/><circle cx="${S[0]}" cy="${S[1]}" r="${w/2+.3}" fill="${c}"/>`;
+ if(b<-185)b+=360;const fold=b<0;
+ const d=t=>[-Math.sin(t*Math.PI/180),Math.cos(t*Math.PI/180)],nrm=v=>[-v[1],v[0]],u=d(a),v=d(b),S=[213,372],E=add(S,u,l1),W=add(E,v,l2),n=nrm(v),nu=nrm(u);
+ let ne=[n[0]+nu[0],n[1]+nu[1]];const L=Math.hypot(...ne)||1;ne=[ne[0]/L,ne[1]/L];
+ const bend=cl((b-a+40)/80);                                    // 0=안으로 접힘 1=위로 듦
+ const oR=33-9*bend,iR=22+10*bend,Ko=add(E,ne,oR),Ki=add(E,ne,-iR),Wo=add(W,n,24),Wi=add(W,n,fold&&b>-100?-20:-24);
+ // 볼록한 쪽은 크게, 오목한 쪽은 작게 둥글림
+ const side=(P,K,Q,f)=>`${lerp(K,P,f)}Q${K} ${lerp(K,Q,f)}L${Q}`,fo=.92-.5*bend,fi=.35+.55*bend;
+ let top=`M${T}L${side(T,Ko,Wo,fo)}`,bot=`M${B}L${side(B,Ki,Wi,fi)}`;
+ let back=`${lerp(Ki,Wi,fi)}Q${Ki} ${lerp(Ki,B,fi)}L${B}`,shape=`${top}L${Wi}L${back}L240 376Z`,elbow='';
+ if(fold){ // 접은 팔: 어깨 끝→둥근 팔꿈치→손목. 안쪽 선은 겨드랑이 쪽 짧은 주름
+  const q=[u[0]-v[0],u[1]-v[1]],Q=Math.hypot(...q),o=[q[0]/Q,q[1]/Q],t=[o[1],-o[0]],Eo=add(E,o,24),k=cl(-(u[0]*v[0]+u[1]*v[1])),Ci=add(add(E,o,-14),t,-11*(1-k)),c1=add(add(lerp(T,Eo,.3),o,6*(1-k)),nu,9*k),low=`C${add(Eo,t,15+7*k)} ${add(Wo,v,-9)} ${Wo}`;
+  top=`M${T}C${c1} ${add(Eo,t,-19-19*k)} ${Eo}${low}`;bot=`M${Ci}L${Wi}`;shape=`${top}L${Wi}L${B}L240 376Z`;elbow=[`M${Eo}${low}`,`M${Eo}${low}L${Wi}L${Ci}L${add(E,nu,17)}Z`,k>.5]}
  const m=s=>right?`<g transform="translate(576) scale(-1 1)">${s}</g>`:s,at=k=>`translate(${W[0]+v[0]*k} ${W[1]+v[1]*k})`;
- const outer=limb(line,59,5),cuff=`<path d="M${W[0]-v[0]*5-v[1]*20} ${W[1]-v[1]*5+v[0]*20}L${W[0]-v[0]*5+v[1]*20} ${W[1]-v[1]*5-v[0]*20}" stroke="#fff" stroke-opacity=".5" stroke-width="4.500" stroke-linecap="round"/>`;
- const inner=limb(fill,49,0)+cuff,hd=`${item?`<g transform="${at(22)} rotate(${-tilt}) scale(1.08)">${ITEM[item]}</g>`:''}<g transform="${at(1)} rotate(${180+b+hr})">${hand(h)}</g>`;
- // 앞겹: 팔꿈치부터 손까지만 얼굴·옷 앞에 다시 그림
- const D=[(C[0]+W[0])/2,(C[1]+W[1])/2],half=(c,w,e,k)=>`<path d="M${M[0]-t[0]*k} ${M[1]-t[1]*k}L${M}Q${D} ${W[0]+v[0]*e} ${W[1]+v[1]*e}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>`;
- const fore=(c,w,e,cap)=>`<path d="M${E}L${W[0]+v[0]*e} ${W[1]+v[1]*e}" stroke="${c}" stroke-width="${w}"/>${cap?`<circle cx="${E[0]}" cy="${E[1]}" r="${w/2}" fill="${c}"/>`:''}`;
- const front=m(down?hd:fold?fore(line,59,5)+fore(fill,49,0,1)+cuff+hd:half(line,59,5,0)+half(fill,49,0,1.5)+cuff+hd);
+ const cuff=fold&&b>-100?'':`<path d="M${add(lerp(W,Wo,.82),v,-5.5)}L${add(lerp(W,Wi,.82),v,-5.5)}" stroke="#fff" stroke-opacity=".5" stroke-width="4" stroke-linecap="round"/>`;
+ const outer=`<path d="${shape}" fill="${line}" stroke="${line}" stroke-width="5.500" stroke-linejoin="round"/>`,inner=`<path d="${shape}" fill="${fill}"/>${ln(top+'L'+Wi,line,5.5)}${down||fold?'':ln(bot,line,5.5)}${cuff}`;
+ const hd=`${item?`<g transform="${at(22)} rotate(${-tilt}) scale(1.08)">${ITEM[item]}</g>`:''}<g transform="${at(1)} rotate(${180+b+hr})">${hand(h)}</g>`;
+ // 앞겹: 팔꿈치 아래만 얼굴·옷 앞에 다시 그림. 접은 팔은 안쪽 선이 소매 주름이 됨
+ const cut=k=>{const i='c'+(++uid),c=add(W,v,4);return [i,`<clipPath id="${i}"><circle cx="${c[0]}" cy="${c[1]}" r="${Math.max(28,l2-2)+k}"/></clipPath>`]};
+ const [i1,d1]=cut(0),[i2,d2]=cut(4);
+ const front=down?m(hd):fold?m(`<path d="${elbow[1]}" fill="${fill}"/>${elbow[2]?`<circle cx="208" cy="400" r="9" fill="${fill}"/>`:''}${ln(elbow[0]+'L'+Wi,line,5.5)}${elbow[2]?'':ln(bot,line,5.5)}${cuff}${hd}`):m(`${d1}${d2}<path d="${shape}" fill="${fill}" clip-path="url(#${i1})"/><g clip-path="url(#${i2})">${ln(top+'L'+Wi,line,5.5)}${ln(bot,line,5.5)}</g>${cuff}${hd}`);
  return {outer:m(outer),inner:m(inner),front};
 }
 
 // ── 옷
 const badge=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-17.500" y="-19" width="35" height="38" rx="8.500" fill="#5a3422" stroke="#41221a" stroke-width="4"/>${ln('M-8 -9.500H8M0 -9.500V10','#fff',5.6)}</g>`;
 const collar=`<path d="M232 326H344L288 410Z" fill="#fff"/><path d="M262 330H314Q300 346 288 346T262 330Z" fill="#fdcdb0"/>${ln('M268 366L287 349L306 366','#b3c5e0',4.500)}`;
-const VEST='M213 340Q222 331 233 331L246 334L285 398L326 336L346 333Q356 337 364 347C343 353 335 394 371 413L377 448Q379 473 352 473L208 471Q188 469 191 447L200 402C233 395 234 354 213 340Z';
+const VEST=(l,r)=>{const f=(x,y,k)=>x+(y-x)*k;return `M213 340Q222 331 233 331L246 334L285 398L326 336L346 333Q356 337 364 343C${f(354,345,r)} ${f(364,354,r)} ${f(358,337,r)} ${f(388,394,r)} ${f(369,372,r)} ${f(410,406,r)}L377 448Q379 473 352 473L208 471Q188 469 191 447L${f(203,200,l)} ${f(408,402,l)}C${f(218,233,l)} ${f(386,395,l)} ${f(223,234,l)} ${f(362,354,l)} 213 340Z`};
 const BODY='M213 340Q222 331 233 331H346Q356 337 364 347C360 372 362 392 371 413L380 450Q381 473 356 473H212Q188 472 190 449L200 402C208 384 212 360 213 340Z';
 const wheat=(x,o)=>ln(`M${x} 388V440M${x-7} 384L${x} 395L${x+8} 386M${x-11} 405L${x} 416L${x+11} 403M${x-12} 425L${x} 437L${x+10} 425`,'#d08d2b',5,`opacity="${o}"`);
 const SH={fill:'#c3d9f2',line:'#7391bf'};
 const OUTFIT={
- vest:{sleeve:SH,pants:'#4d4450',body:`${collar}${sh(VEST,'#f4b041','none',0)}${ln('M243 345L285 407L329 347','#dd9c36',9)}${wheat(228,.9)}${wheat(346,.4)}${ln('M194 448L375 451','#d08d2b',5.500)}${ln('M215 453V468M239 453V469M263 454V470M286 454V470M306 454V470M333 454V470M354 454V469','#d9962f',5)}${sh(VEST,'none','#a9681f',6)}${badge(316,424)}`},
- apron:{sleeve:SH,pants:'#4d4450',body:`${sh(BODY,SH.fill,SH.line,5.5)}${collar}${sh('M224 333H247L257 372H320L330 333H352C340 370 344 396 371 409L381 451Q383 473 358 473H212Q188 472 191 449L203 412C236 398 236 366 224 333Z','#238a68','#125a45',5.5)}<path d="M247 424V404Q253 396 259 404V424Z" fill="#f6cf86" stroke="#c98f3f" stroke-width="3"/><path d="M320 424V406Q325 401 330 406V424Z" fill="#f08a6a" stroke="#b9573c" stroke-width="3"/>${sh('M245 421H331V440Q330 456 314 456H262Q246 456 245 440Z','#238a68','#176b52',4.5)}${badge(288,398,.94)}`},
+ vest:{sleeve:SH,pants:'#4d4450',body:(l,r)=>`${collar}${sh(VEST(l,r),'#f4b041','none',0)}${ln('M243 345L285 407L329 347','#dd9c36',9)}${wheat(228,.9)}${wheat(346,.4)}${ln('M194 448L375 451','#d08d2b',5.500)}${ln('M215 453V468M239 453V469M263 454V470M286 454V470M306 454V470M333 454V470M354 454V469','#d9962f',5)}${sh(VEST(l,r),'none','#a9681f',6)}${badge(316,424)}`},
+ apron:{merge:1,sleeve:SH,pants:'#4d4450',body:sh(BODY,SH.fill,SH.line,5.5),over:`${collar}${sh('M224 333H247L257 372H320L330 333H352C340 370 344 396 371 409L381 451Q383 473 358 473H212Q188 472 191 449L203 412C236 398 236 366 224 333Z','#238a68','#125a45',5.5)}<path d="M247 424V404Q253 396 259 404V424Z" fill="#f6cf86" stroke="#c98f3f" stroke-width="3"/><path d="M320 424V406Q325 401 330 406V424Z" fill="#f08a6a" stroke="#b9573c" stroke-width="3"/>${sh('M245 421H331V440Q330 456 314 456H262Q246 456 245 440Z','#238a68','#176b52',4.5)}${badge(288,398,.94)}`},
  sport:{merge:1,sleeve:{fill:'#ef5350',line:'#a32b33'},pants:'#39405f',body:sh(BODY,'#ef5350','#a32b33',5.5),over:`${ln('M199 412L207 384M371 414L364 388','#a32b33',5)}<path d="M252 330H324L288 372Z" fill="#fff"/><path d="M266 330H310Q300 344 288 344T266 330Z" fill="#fdcdb0"/>${sh('M244 332L288 374L332 332L356 336Q352 360 330 364L288 374L246 364Q224 360 220 336Z','#e2474a','#a32b33',5)}${ln('M288 380V466','#fff',7)}${ln('M193 451H379','#c93c42',5)}${ln('M254 372Q264 402 288 410Q312 402 322 372','#fbbf3a',6)}<path d="M282 402H294V414H282Z" fill="#fbbf3a"/><circle cx="288" cy="422" r="12.500" fill="#ffcb3f" stroke="#e39d25" stroke-width="3.500"/>${badge(338,424,.94)}`},
  talk:{merge:1,sleeve:{fill:'#304c98',line:'#1c2b60'},pants:'#39405f',body:sh(BODY,'#304c98','#1c2b60',5.5),over:`${ln('M199 412L207 384M371 414L364 388','#1c2b60',5)}${collar}<path d="M279 356H297L302 368L296 374L306 416L288 442L271 416L280 374L274 368Z" fill="#fdc443" stroke="#d99a28" stroke-width="3.500" stroke-linejoin="round"/>${sh('M240 331L226 366L238 376L230 386L288 452L250 332ZM334 331L350 366L338 376L346 386L288 452L326 332Z','#304c98','#1c2b60',5)}${ln('M288 452V471','#1c2b60',5)}<circle cx="289" cy="459" r="5" fill="#dfe6f4"/>${badge(341,432,.78)}`},
 };
@@ -104,24 +114,24 @@ const FX={
  heart:[288,270,()=>`${heart(96,280,.95,-14)}${heart(480,282,.95,14)}<g stroke="#fff" stroke-width="0"><path transform="translate(288 424) scale(1.480)" d="M0 30C-24 12 -34 0 -32 -14C-29 -31 -8 -33 0 -16C8 -33 29 -31 32 -14C34 0 24 12 0 30Z" fill="#fff" stroke="#fff" stroke-width="12" stroke-linejoin="round"/></g>${heart(288,424,1.48)}`],
 };
 // 움직임용 값: lid 눈꺼풀, curl 삐친 머리, breath 숨, dy 점프, sq 눌림, fxs 효과 크기
-function draw(p={}){uid=uid%9000;const o=OUTFIT[p.outfit||'vest'],A=p.L||[30,14],B=p.R||[30,14],dn=x=>x[0]<30&&x[1]<30;
+function draw(p={}){uid=uid%9000;const o=OUTFIT[p.outfit||'vest'],A=p.L||[27,4,38,34],B=p.R||[27,4,38,34],dn=x=>x[0]<36&&x[1]<30&&x[1]>-12;
  const l=arm(0,A,p.handL,o.sleeve,p.itemL,p.tiltL,p.rotL,dn(A)),r=arm(1,B,p.handR,o.sleeve,p.itemR,p.tiltR,p.rotR,dn(B));
  const {breath=0,dy=0,sq=1,fxs=1}=p,s=1+dy/260;
- const torso=o.merge?l.outer+r.outer+o.body+l.inner+r.inner+o.over:l.outer+l.inner+r.outer+r.inner+o.body;
+ const torso=o.merge?l.outer+r.outer+o.body+l.inner+r.inner+o.over:l.outer+l.inner+r.outer+r.inner+o.body(cl((A[0]-28)/26),cl((B[0]-28)/26));
  const heartF=p.fx==='heart',fx=p.fx?(([x,y,f])=>`<g transform="translate(${x*(1-fxs)} ${y*(1-fxs)}) scale(${fxs})">${f()}</g>`)(FX[p.fx]):'';
  return `<g transform="translate(12 35)"><ellipse cx="284" cy="519" rx="${137*s}" ry="${21*s}" fill="#5f8cc0" opacity=".34"/><g transform="translate(${286*(sq-1)} ${521*(1-sq)+dy}) scale(${2-sq} ${sq})">${legs(o.pants)}<g transform="translate(0 ${breath})"><g id="body">${torso}</g><g transform="translate(0 ${breath*.6})">${head(p)}</g>${heartF?fx:''}${l.front}${r.front}</g></g>${heartF?'':fx}</g>`}
 const POSES={
  main:['기본',{L:[75,131,38,50],handL:'shaka',R:[62,100,38,30],itemR:'pencil',tiltR:17,mouth:'talk',fx:'bang'}],
- hello:['인사',{L:[78,132],handL:'palm',R:[20,10],mouth:'open',brow:'up',tilt:-2,fx:'bang'}],
+ hello:['인사',{L:[78,132],handL:'palm',R:[27,6,38,34],mouth:'open',brow:'up',tilt:-2,fx:'bang'}],
  joy:['신남',{L:[84,132],R:[84,132],mouth:'open',eyes:'happy',brow:'up',tilt:-2,fx:'sparkle'}],
  wow:['놀람',{L:[84,108],handL:'palm',R:[84,108],handR:'palm',mouth:'o',brow:'up',tilt:-2,fx:'shock'}],
- think:['고민',{L:[38,-54,54,44],R:[34,-150,48,56],handR:'point',mouth:'side',look:[4,-5],brow:'quirk',fx:'question'}],
- idea:['아이디어',{L:[38,-48,54,46],R:[76,146],handR:'point',rotR:28,mouth:'open',brow:'up',tilt:-2,fx:'bulb'}],
+ think:['고민',{L:[50,-58,38,24],R:[10,-150,44,53],handR:'point',mouth:'side',look:[4,-5],brow:'quirk',fx:'question'}],
+ idea:['아이디어',{L:[48,-52,40,27],R:[76,146],handR:'point',rotR:28,mouth:'open',brow:'up',tilt:-2,fx:'bulb'}],
  teach:['설명',{L:[80,104],handL:'palm',R:[76,108],itemR:'pencil',tiltR:30,mouth:'talk',brow:'calm',tilt:-2}],
- tired:['지침',{L:[14,6],R:[14,6],mouth:'sad',eyes:'half',brow:'worry',fx:'sweat'}],
- cheer:['응원',{L:[38,-46,54,42],R:[38,-46,54,42],mouth:'smile',eyes:'closed',brow:'calm',tilt:-2,fx:'heart'}],
- apron:['만들기 수업',{outfit:'apron',L:[38,-48,54,46],R:[70,124],itemR:'hammer',tiltR:17,mouth:'open',brow:'up',tilt:-2}],
+ tired:['지침',{L:[27,4,38,34],R:[27,4,38,34],mouth:'sad',eyes:'half',brow:'worry',fx:'sweat'}],
+ cheer:['응원',{L:[50,-50,38,22],R:[50,-50,38,22],mouth:'smile',eyes:'closed',brow:'calm',tilt:-2,fx:'heart'}],
+ apron:['만들기 수업',{outfit:'apron',L:[48,-52,40,27],R:[70,124],itemR:'hammer',tiltR:17,mouth:'open',brow:'up',tilt:-2}],
  sport:['체육 수업',{outfit:'sport',L:[84,134],R:[52,74,40,40],itemR:'ball',tiltR:0,mouth:'open',eyes:'happy',brow:'up',tilt:-2}],
- talk:['연수·발표',{outfit:'talk',L:[80,104],handL:'palm',R:[36,-152,46,30],itemR:'mic',tiltR:-12,mouth:'talk',brow:'calm',tilt:-2}],
+ talk:['연수·발표',{outfit:'talk',L:[80,104],handL:'palm',R:[14,-168,45,38],itemR:'mic',tiltR:-12,mouth:'talk',brow:'calm',tilt:-2}],
 };
 module.exports={draw,POSES};
