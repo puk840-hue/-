@@ -1,7 +1,7 @@
 partdown 2
 part "초록 연필" {
   material "PLA"
-  color "#46a890"
+  color "#23906c"
   made by print(walls: 3, infill: 100)
   or made by print(process: "SLA"), material "Resin" (density: 0.00115 g/mm3)
   param long: length = 37 in 30..45 "연필 길이"

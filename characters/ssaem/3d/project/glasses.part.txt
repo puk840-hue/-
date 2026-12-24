@@ -1,7 +1,7 @@
 partdown 2
 part "동그란 안경" {
   material "PLA"
-  color "#6b7482"
+  color "#5c5666"
   made by print(walls: 3, infill: 100)
   or made by print(process: "SLA"), material "Resin" (density: 0.00115 g/mm3)
   param rim: length = 2.2 in 1.8..3 "안경테 굵기"

@@ -1,6 +1,7 @@
 partdown 2
 assembly "빵쌤 피규어" {
   use base = part("base.part")
+  use tongue = part("tongue.part")
   use crumb = part("crumb.part")
   use vest = part("vest.part")
   use shirt = part("shirt.part")
@@ -21,8 +22,11 @@ assembly "빵쌤 피규어" {
   use spark_right = part("spark.part", side: 1)
   use brow_left = part("brow.part", side: -1)
   use brow_right = part("brow.part", side: 1)
+  use cheek_left = part("cheek.part", side: -1)
+  use cheek_right = part("cheek.part", side: 1)
 
   // Everything is glued, so nothing moves.
+  joint tongue_joint = fixed(base.seat, tongue.seat, same_way: true)
   joint crumb_joint = fixed(base.seat, crumb.seat, same_way: true)
   joint vest_joint = fixed(base.seat, vest.seat, same_way: true)
   joint shirt_joint = fixed(base.seat, shirt.seat, same_way: true)
@@ -43,4 +47,6 @@ assembly "빵쌤 피규어" {
   joint spark_right_joint = fixed(base.seat, spark_right.seat, same_way: true)
   joint brow_left_joint = fixed(base.seat, brow_left.seat, same_way: true)
   joint brow_right_joint = fixed(base.seat, brow_right.seat, same_way: true)
+  joint cheek_left_joint = fixed(base.seat, cheek_left.seat, same_way: true)
+  joint cheek_right_joint = fixed(base.seat, cheek_right.seat, same_way: true)
 }

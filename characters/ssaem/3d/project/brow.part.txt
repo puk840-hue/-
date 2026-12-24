@@ -1,7 +1,7 @@
 partdown 2
 part "눈썹" {
   material "PLA"
-  color "#5b3a2e"
+  color "#653a2a"
   made by print(walls: 3, infill: 100)
   or made by print(process: "SLA"), material "Resin" (density: 0.00115 g/mm3)
   param side: count = 1 in -1..1

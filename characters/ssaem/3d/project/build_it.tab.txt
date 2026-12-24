@@ -42,7 +42,7 @@
    ]
   },
   {
-   "name": "{material} 필라멘트, 연한 회청색",
+   "name": "{material} 필라멘트, 하늘색",
    "parts": [
     "shirt.part",
     "sleeve_left.part",
@@ -54,7 +54,7 @@
    ]
   },
   {
-   "name": "{material} 필라멘트, 진한 회색",
+   "name": "{material} 필라멘트, 진회색",
    "parts": [
     "glasses.part"
    ],
@@ -64,7 +64,7 @@
    ]
   },
   {
-   "name": "{material} 필라멘트, 청록색",
+   "name": "{material} 필라멘트, 초록색",
    "parts": [
     "pencil.part"
    ],
@@ -74,10 +74,21 @@
    ]
   },
   {
-   "name": "{material} 필라멘트, 진갈색",
+   "name": "{material} 필라멘트, 아주 진한 갈색",
    "parts": [
     "eye.part",
     "smile.part"
+   ],
+   "note": "약 {grams as mass}: {parts}.",
+   "inputs": [
+    "material = PLA"
+   ]
+  },
+  {
+   "name": "{material} 필라멘트, 분홍색",
+   "parts": [
+    "cheek.part",
+    "tongue.part"
    ],
    "note": "약 {grams as mass}: {parts}.",
    "inputs": [
@@ -213,7 +224,7 @@
   },
   {
    "title": "소매에 손 끼우기",
-   "note": "엄지와 새끼손가락을 편 손은 위로 굽은 소매에 끼워요.\n둘 다 납작한 면이 같은 쪽(등 쪽)에 오게 해요.",
+   "note": "활짝 편 손은 위로 굽은 소매에 끼워요. 엄지가 얼굴 쪽이에요.\n둘 다 납작한 면이 같은 쪽(등 쪽)에 오게 해요.",
    "moves": [
     {
      "add": "hand_left",
@@ -290,8 +301,8 @@
    ]
   },
   {
-   "title": "얼굴에 눈, 눈썹, 입 붙이기",
-   "note": "얼굴을 눕히고 핀셋으로 하나씩 넣어요.\n눈의 하얀 점은 위쪽, 앞에서 봤을 때 오른쪽이에요.",
+   "title": "얼굴에 눈, 눈썹, 입, 볼 붙이기",
+   "note": "얼굴을 눕히고 핀셋으로 하나씩 넣어요.\n눈의 하얀 점은 위쪽, 앞에서 봤을 때 오른쪽이에요.\n혀는 입 아래쪽 홈에 넣어요.",
    "moves": [
     {
      "add": [
@@ -314,6 +325,21 @@
     },
     {
      "add": "smile",
+     "on": "head",
+     "from": "-y",
+     "glue": true
+    },
+    {
+     "add": "tongue",
+     "on": "head",
+     "from": "-y",
+     "glue": true
+    },
+    {
+     "add": [
+      "cheek_left",
+      "cheek_right"
+     ],
      "on": "head",
      "from": "-y",
      "glue": true

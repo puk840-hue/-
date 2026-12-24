@@ -1,7 +1,7 @@
 partdown 2
 part "셔츠 깃" {
   material "PLA"
-  color "#bccad8"
+  color "#bfd6f0"
   made by print(walls: 3, infill: 100)
   or made by print(process: "SLA"), material "Resin" (density: 0.00115 g/mm3)
   // The vest's basic form: ovals stacked up. g makes it larger all round.

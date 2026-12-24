@@ -1,0 +1,18 @@
+partdown 2
+part "혀" {
+  material "PLA"
+  color "#f7918f"
+  made by print(walls: 3, infill: 100)
+  or made by print(process: "SLA"), material "Resin" (density: 0.00115 g/mm3)
+  // The head's basic form: two overlapping balls, so the face is broad and fairly flat. g makes it larger all round.
+  let head_form = formula(g, z, is: group([ball([-7, 0, z], d: [46 + 2 * g, 52 + 2 * g, 54 + 2 * g]), ball([7, 0, z], d: [46 + 2 * g, 52 + 2 * g, 54 + 2 * g])], blend: 5))
+
+  tongue = sculpt([
+    head_form(0.6, 67),
+    keep(slab(path([-5.8, 53.8], spline([[-3, 52.9], [0, 52.6], [3, 52.9], [5.8, 53.8]]), spline([[4.6, 50], [2.4, 48.2], [0, 47.6], [-2.4, 48.2], [-4.6, 50], [-5.8, 53.8]])) - (rect(40, 40, center: [0, 50]) - ellipse(6, 3.6, center: [0, 48.4])), 30, on: xz, at: [0, -32, 0]))
+  ], blend: 0, detail: 0.15)
+  // Every part is drawn where it sits in the finished figure.
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  // The side that lies on the printer's bed.
+  frame print_bed = place(origin: [0, -17, 48.4], z: [0, 1, 0])
+}

@@ -1,7 +1,7 @@
 partdown 2
 part "니트 조끼" {
   material "PLA"
-  color "#dba745"
+  color "#f0ab3c"
   made by print(walls: 3, infill: 15)
   or made by print(process: "SLA"), material "Resin" (density: 0.00115 g/mm3)
   // The vest's basic form: ovals stacked up. g makes it larger all round.
@@ -14,6 +14,8 @@ part "니트 조끼" {
     raise(slab(rect(90, 90), 9, on: xy, at: [0, 0, 16.3]), by: 0.7, blend: 0.7),
     // The neckline band beside the shirt.
     raise(slab(stroke([[-10.4, 47], [0, 27.4], [10.4, 47]], width: 3.2), 20, on: xz, at: [0, -18, 0]), by: 0.7, blend: 0.6),
+    // A rounded band round each armhole.
+    raise(slab(ellipse(13.4, 15.4) - ellipse(10.2, 12.2), 90, on: yz, at: [0, -0.8, 35.6]), by: 0.7, blend: 0.5),
     cut([limb([[0, 0, -1.6], [0, 0, 1.2]], d: 1.2, at: plot(t, from: 0, to: 29 / 30, count: 30, at: [20.6 * cos(t * 360 deg), 15.6 * sin(t * 360 deg), 18])), chevron(24), chevron(28.2), chevron(32.4), limb([[12.6, -13, 23], [12.4, -13, 28], [12, -13, 34]], d: 1.1, pair: true)], on_surface: 0)
   ], blend: 0.4, detail: 0.3)
   sketch low_plan on xy(15.6) { all = rect(90, 90) }
@@ -23,7 +25,7 @@ part "니트 조끼" {
   // The shirt front drops in from the front.
   sketch shirt_plan on xz(40) { v = offset(polygon([[-7.8, 46], [7.8, 46], [0, 30.4]], corner: [0, 0, 0.8]), 0.2) }
   shirt_pocket = cut(shirt_plan, depth: 33.8)
-  sketch badge_plan on xz(40) { toast = offset(round(rect(8.2, 8, center: [5.6, 22.4]) + slot(from: [2.7, 26], to: [8.5, 26], width: 4.8), 0.7), 0.15) }
+  sketch badge_plan on xz(40) { badge = offset(rect(8.6, 9.4, center: [5.6, 24.8], corner: 2), 0.15) }
   badge_pocket = cut(badge_plan, depth: 28.6)
   // Square armholes stop the sleeves from turning.
   sketch arm_plan on yz(-8.8) { hole = rect(5.8, 4.4, center: [-0.3, 35.2], corner: 0.3) }
