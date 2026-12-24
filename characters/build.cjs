@@ -1,7 +1,6 @@
 // 캐릭터 시안 생성: node characters/build.cjs
 const fs=require('fs'),path=require('path');
 const {chromium}=require('playwright');
-const out=path.join(__dirname,'drafts');
 const INK='#43302b';
 // 표정: 기본 basic / 신남 happy / 놀람 wow
 function face(x,y,gap,mood,blush){
@@ -55,12 +54,42 @@ function beret(m){const [l,r]=pose(m),s='#ffd3b3',sl='#8fb8d9';
  <path d="M-44 -63Q-10 -76 44 -63Q30 -26 34 12Q0 8 -34 12Q-30 -26 -44 -63Z" fill="#eeb068"/><path d="M-104 -28Q-84 -6 -82 20M104 -28Q84 -6 82 20" fill="none" stroke="#b56d2d" stroke-width="7" stroke-linecap="round"/><path d="M-20 -54Q0 -59 20 -54" fill="none" stroke="#ffdca6" stroke-width="8" stroke-linecap="round"/></g>
  ${face(300,268,64,m,'#ffa596')}</g>`+arm('armL',220,l,sl,s)+arm('armR',380,r,sl,s,m==='basic'?baguette:'')}
 
-const C=[['toast','식빵 빵쌤',toast,'#d6ecdf'],['bun','단팥빵 빵쌤',bun,'#dbe5fa'],['croissant-beret','크루아상 모자 빵쌤',beret,'#ffe3d3']];
+// ── v2: 블로그의 기존 빵쌤(식빵 로고, 가르마, 안경, 겨자색 조끼, 손동작)을 이어받은 버전
+const HAIR='#5f3d31',SHIRT='#cfd8e1',SLEEVE='#bac6d2',VEST='#d6a64c',RIB='#b98836';
+const outfit=torso(VEST)+`<path d="M250 355H350L300 432Z" fill="${SHIRT}"/><path d="M247 357L300 437L353 357" fill="none" stroke="${RIB}" stroke-width="10" stroke-linejoin="round"/><path d="M262 352L284 398L300 376L316 398L338 352Z" fill="#eef2f6"/>
+ <path d="M203 482Q202 508 225 508H375Q398 508 397 482Z" fill="${RIB}"/>
+ <g id="badge" transform="translate(350 446)"><path d="M-19 20V0C-28 -5 -25 -21 -12 -21H12C25 -21 28 -5 19 0V20Q19 24 15 24H-15Q-19 24 -19 20Z" fill="${HAIR}"/><path d="M-8 -9H8M0 -9V12" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g>`;
+const shaka=c=>`<path d="M0 0L-3 -38M0 0L-38 -4" stroke="${c}" stroke-width="16" stroke-linecap="round"/>`;
+const pose2=m=>m==='basic'?[100,-100]:pose(m);
+const arms2=(m,hand)=>{const [l,r]=pose2(m);return arm('armL',216,l,SLEEVE,hand,m==='basic'?shaka(hand):'',8)+arm('armR',384,r,SLEEVE,hand,m==='basic'?pencil:'')};
+
+function breadSsaem(m){const h='#f0bd78';
+ const slice='M180 368Q158 368 158 346V238C118 222 122 122 208 108Q300 92 392 108C478 122 482 222 442 238V346Q442 368 420 368Z';
+ return shadow+legs('#7d6a5c','#4a3028')+outfit+`<g id="head"><path d="${slice}" fill="#c98544"/><path d="${slice}" transform="translate(300 236) scale(.88) translate(-300 -236)" fill="#fff0cd"/>
+ <g fill="#f3d9a4"><circle cx="198" cy="332" r="6"/><circle cx="215" cy="347" r="4"/><circle cx="399" cy="326" r="7"/></g>
+ <path id="hair" d="M157 236C117 220 122 122 208 108Q300 92 392 108C478 122 483 220 443 236C441 204 420 186 394 180C350 172 318 152 306 128C288 160 246 178 206 184C180 190 160 206 157 236Z" fill="${HAIR}"/>
+ <path d="M186 148Q204 130 230 126" fill="none" stroke="#8d6250" stroke-width="10" stroke-linecap="round"/>
+ ${glasses(300,248,62,36,'#8a8f98')}${face(300,248,62,m,'#ffa596')}</g>`+arms2(m,h)}
+
+function humanSsaem(m){const k='#ffd3b3';
+ return shadow+legs('#7d6a5c','#4a3028')+outfit+`<g id="head"><g fill="${k}"><circle cx="146" cy="262" r="26"/><circle cx="454" cy="262" r="26"/></g><g fill="#f5b591"><circle cx="146" cy="262" r="12"/><circle cx="454" cy="262" r="12"/></g>
+ <path d="M300 100C405 100 452 165 452 248C452 328 392 368 300 368S148 328 148 248C148 165 195 100 300 100Z" fill="${k}"/>
+ <path id="hair" d="M146 250C130 150 190 84 286 90Q298 80 316 90C412 86 470 150 454 250C444 214 424 194 396 184C352 174 320 156 306 130C288 162 246 178 204 186C176 194 156 214 146 250Z" fill="${HAIR}"/>
+ <path d="M192 146Q212 122 244 116" fill="none" stroke="#8d6250" stroke-width="11" stroke-linecap="round"/>
+ ${glasses(300,256,64,37,'#8a8f98')}${face(300,256,64,m,'#ffa596')}</g>`+arms2(m,k)}
+
+const SETS={
+ drafts:[['toast','식빵 빵쌤',toast,'#d6ecdf'],['bun','단팥빵 빵쌤',bun,'#dbe5fa'],['croissant-beret','크루아상 모자 빵쌤',beret,'#ffe3d3']],
+ v2:[['bread-ssaem','식빵 빵쌤',breadSsaem,'#d9ecdf'],['human-ssaem','사람 빵쌤',humanSsaem,'#dde6f7']],
+};
 const M=['basic','happy','wow'];
 const svg=b=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">${b}</svg>`;
 (async()=>{
+ const b=await chromium.launch();
+ for(const [set,C] of Object.entries(SETS)){const out=path.join(__dirname,set);
  for(const [id,,f] of C)for(const m of M)fs.writeFileSync(`${out}/${id}-${m}.svg`,svg(f(m)));
- const html=`<meta charset=utf8><style>*{box-sizing:border-box}body{margin:0;width:1500px;display:flex;font-family:"Noto Sans CJK KR","Noto Sans KR",sans-serif;color:${INK}}section{flex:1;padding:36px 24px 30px;text-align:center}h2{font-size:34px;margin:0 0 8px}svg{display:block;width:100%}.s{display:flex}.s>*{width:50%}</style>`+C.map(([,n,f,bg],i)=>`<section style="background:${bg}"><h2>${i+1}. ${n}</h2>${svg(f('basic'))}<div class=s>${svg(f('happy'))}${svg(f('wow'))}</div></section>`).join('');
- const b=await chromium.launch(),p=await b.newPage({viewport:{width:1500,height:800},deviceScaleFactor:2});
- await p.setContent(html);await p.screenshot({path:`${out}/sheet.png`,fullPage:true});await b.close();
+ const html=`<!doctype html><meta charset=utf8><style>*{box-sizing:border-box}body{margin:0;width:1500px;display:flex;font-family:"Noto Sans CJK KR","Noto Sans KR",sans-serif;color:${INK}}section{flex:1;padding:36px 24px 30px;text-align:center}h2{font-size:34px;margin:0 0 8px}svg{display:block;width:100%}.s{display:flex}.s>*{width:50%}</style>`+C.map(([,n,f,bg],i)=>`<section style="background:${bg}"><h2>${i+1}. ${n}</h2>${svg(f('basic'))}<div class=s>${svg(f('happy'))}${svg(f('wow'))}</div></section>`).join('');
+ const p=await b.newPage({viewport:{width:1500,height:800},deviceScaleFactor:2});
+ await p.setContent(html);await p.screenshot({path:`${out}/sheet.png`,fullPage:true});await p.close();}
+ await b.close();
 })();
