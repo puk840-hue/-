@@ -1,5 +1,7 @@
 // 새 캐릭터 공개 릴스 (1080x1920, 30fps). 실행: NODE_PATH=$(npm root -g) node make.cjs [--sheet 파일]
-const fs=require('fs'),os=require('os'),path=require('path'),{execFileSync:x}=require('child_process');
+const fs=require('fs'),os=require('os'),path=require('path'),{execFileSync:x0}=require('child_process');
+const SC=require('./scenes.cjs');
+const x=(c,a)=>x0(c,a,{stdio:['ignore','inherit','inherit']});
 const {draw,POSES}=require('../../characters/ssaem/draw.cjs'),{chromium}=require('playwright');
 const TMP=fs.mkdtempSync(path.join(os.tmpdir(),'reel-'));x('python3',[path.join(__dirname,'sound.py'),`${TMP}/s.wav`,`${TMP}/t.json`]);
 const Q=JSON.parse(fs.readFileSync(`${TMP}/t.json`)),{C,END,cue}=Q,FPS=30,N=Math.round(END*FPS),W=1080,H=1920;
@@ -40,24 +42,24 @@ function faces(t){
  return bg('#fff8e6')+cap(['표정도 이렇게 많아요!'],t,C[3]+.12,{y:400,size:[92]})+T.map(([n,l,c],i)=>{const k=(t-q[i]+.06)/.3;if(k<=0)return '';const cx=290+(i%2)*500,cy=755+(i>>1)*545,s=Math.max(.01,back(k)),d=t-q[i],now=since(t,q)===i||t>q[3]+.7,o={...POSES[n][1],tilt:(POSES[n][1].tilt||0)+2*S(t,1,i*.2),breath:2*S(t,1,i*.25),fxs:1+.08*S(t,2,i*.2),curl:6*S(t,1.2,i*.2)};
   if(n==='joy'||n==='wow')o.dy=-22*Math.max(0,Math.sin(d*Math.PI*2.2))*(d<1.4||now?1:0);if(n==='think')o.look=[4,-5+2*S(t,.8)];
   return `<g transform="translate(${cx} ${cy}) scale(${s}) rotate(${mix(i%2?8:-8,0,cl(k))})"><rect x="-235" y="-260" width="470" height="520" rx="56" fill="${c}" stroke="${INK}" stroke-width="8"/>${chr(o,0,166,.76)}<text y="234" font-size="60" text-anchor="middle" fill="${INK}">${l}</text></g>`}).join('')}
-function outfits(t){
- const T=[['apron','만들기 수업','#d3efe2','#23906c'],['sport','체육 수업','#ffd3cd','#c93c42'],['talk','발표','#d5def6','#304c98']],q=cue[5],i=Math.max(0,since(t,q.map(v=>v-.06)));
- if(i<3){const [n,l,c,f]=T[i],k=(t-q[i]+.06)/.3,sw=Math.abs(1-2*cl(k*.5+.5)),m=lips(t),o={...POSES[n][1],mouth:m||'open',eyes:i===1?'happy':'open',tilt:-2+2*S(t,1),curl:14*(1-cl(k))+4*S(t,1),sq:1-.08*Math.sin(cl(k)*Math.PI),breath:1.5*S(t,1)};
-  return bg(c)+rays(540,1050,'rgba(255,255,255,.4)',t)+floor(1420,'#fff8e6',INK)+`<g transform="translate(540 0) scale(${mix(.25,1,ease(k*1.3))} 1) translate(-540 0)">${chr(o,540,1540,1.75)}</g>`+cap([l],t,q[i]-.02,{y:400,size:[128],fill:[f]})}
- return bg('#fdeecb')+rays(540,1050,'#fff6dd',t)+floor(1300,'#f3d9a6','#dcb978')+T.map(([n],j)=>{const k=(t-q[3]+.06-j*.07)/.3,o={...POSES[n][1],eyes:'happy',mouth:lips(t)||'open',tilt:3*S(t,1,j*.33),dy:-16*Math.max(0,S(t,1.6,j*.25)),curl:6*S(t,1.4,j*.3)};return k<=0?'':chr(o,[225,540,850][j],[1290,1500,1290][j],[.9,1.05,.9][j]*Math.max(.01,back(k)))}).filter(Boolean).sort((a,b)=>0).reduce((a,s,j)=>j===1?a+s:s+a,'')+cap(['옷도','갈아입어요!'],t,q[3]-.02,{y:360,size:[104,120]})}
+function works(t){ // 빵쌤이 하는 일 (그림은 scenes.cjs)
+ const q=cue[5],i=Math.max(0,since(t,q.map(v=>v-.08))),d=t-q[i],enter=back((d+.08)/.32),L=[['수업 앱도','뚝딱!'],['프로젝트 수업도','척척!'],['수업 자료','나눔까지!'],['함께 배움을','만들어 가요!']][i];
+ return bg(['#d5def6','#d3efe2','#ffd9cf','#ffe9a8'][i])+rays(540,1050,'rgba(255,255,255,.38)',t)+(i?floor(1420,'#fff8e6',INK):'')+`<g transform="translate(0 ${(1-enter)*260})">${[SC.app1,SC.project,SC.share,SC.all][i](t,(d-.08)/.34,lips(t))}</g>`+cap(L,t,q[i]-.04,{size:[92,112]})}
 function end(t){
  const a=C[5],e=Q.lines[5].at+Q.lines[5].dur+.1,m=lips(t),h=((t-e)*1.8)%1,hop=t>e&&t<e+2/1.8,j=hop?Math.sin(h*Math.PI):0,u=back((t-e)/.35);
  const p=t<e?{L:[78+4*S(t,2),118+16*S(t,2)],handL:'palm',R:[78+4*S(t,2,.5),118+16*S(t,2,.5)],handR:'palm',mouth:m||'open',brow:'up',tilt:3*S(t,1),curl:6*S(t,1)}:{L:[mix(80,96,j),mix(128,140,j)],R:[mix(80,96,j),mix(128,140,j)],mouth:'open',eyes:'happy',brow:'up',fx:'sparkle',fxs:1+.07*S(t,2),tilt:2.5*S(t,.9),dy:-34*j,curl:mix(6,-12,j)};
  return bg('#cfe6fb')+rays(540,1050,'#dff0ff',t)+floor(1420,'#f3d9a6','#dcb978')+chr(p,540,1545,1.62)+confetti(t,e,60)+(t<e?cap(['앞으로','자주 만나요!'],t,a+.15,{size:[104,124]}):cap(['배움메이커','빵쌤'],t,e,{y:300,size:[84,180]}).replace('y="128"','y="172"'))+(t>e+.35?pill('@ppang_sem',540,612,(t-e-.35)/.3,'#ffd75e',.76):'')}
 const wipe=t=>C.slice(2,6).map((c,i)=>{const k=(t-c+.2)/.4;if(k<=0||k>=1)return '';const x=mix(-1900,1500,k);return `<g transform="translate(${x} 0) skewX(-14)"><rect x="0" width="1700" height="1920" fill="${['#f4b041','#ef5350','#23906c','#4a78cc'][i]}"/><rect x="1700" width="90" height="1920" fill="#fffdf3"/><rect x="-90" width="90" height="1920" fill="#fffdf3"/></g>`}).join('');
-function frame(t){gid=0;const s=[hook,reveal,details,faces,outfits,end][Math.max(0,Math.min(5,since(t,C.slice(0,6))))];
+function frame(t){gid=0;const s=[hook,reveal,details,faces,works,end][Math.max(0,Math.min(5,since(t,C.slice(0,6))))];
  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Jua"><filter id="sil" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 0 0 .25  0 0 0 0 .13  0 0 0 0 .09  0 0 0 1 0"/></filter>${s(t)}${wipe(t)}</svg>`}
 (async()=>{
  const b=await chromium.launch(),at=process.argv.indexOf('--sheet'),sheet=at>0,q=[...cue[3],...cue[4],...cue[5]];
- const list=sheet?[0,.9,C[1]-.1,C[1]+.12,C[1]+.5,C[1]+1.9,C[2]-.02,...q.map((v,i)=>v+(i===6||i===10?.75:.45)),C[5]+.7,END-1.6,END-.1]:[...Array(N).keys()].map(i=>i/FPS);
+ const list=sheet?[0,.9,C[1]-.1,C[1]+.12,C[1]+.5,C[1]+1.9,C[2]-.02,...q.map((v,i)=>v+(i===6||i>6?.9:.45)),C[5]+.7,END-1.6,END-.1]:[...Array(N).keys()].map(i=>i/FPS);
  const open=async s=>{const p=await b.newPage({viewport:{width:W,height:H},deviceScaleFactor:s});await p.setContent(`<style>@font-face{font-family:Jua;src:url(data:font/woff2;base64,${font})}body{margin:0}svg{display:block}</style><div id=a style="font-family:Jua">빵쌤</div>`);await p.evaluate(()=>document.fonts.ready);return p},put=(p,t)=>p.evaluate(h=>{document.getElementById('a').innerHTML=h},frame(t));
  await Promise.all([0,1,2,3].map(async w=>{const p=await open(sheet?.28:1);for(let i=w;i<list.length;i+=4){await put(p,list[i]);await p.screenshot({path:`${TMP}/${String(i).padStart(4,'0')}.jpg`,quality:95,type:'jpeg'})}}));
  if(sheet){x('ffmpeg',['-loglevel','error','-y','-i',`${TMP}/%04d.jpg`,'-vf','tile=7x3','-frames:v','1',process.argv[at+1]]);console.log(C,END,cue);return b.close()}
  const p=await open(1);await put(p,END-1.15);await p.screenshot({path:path.join(__dirname,'cover.png')});await b.close();
  x('ffmpeg',['-loglevel','error','-y','-framerate','30','-i',`${TMP}/%04d.jpg`,'-i',`${TMP}/s.wav`,'-c:v','libx264','-crf','18','-preset','medium','-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-af','loudnorm=I=-15:TP=-1.5:LRA=9','-ar','48000','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart',path.join(__dirname,'reel.mp4')]);
+ x('python3',[path.join(__dirname,'sound.py'),`${TMP}/v.wav`,`${TMP}/v.json`,'--no-music']);
+ x('ffmpeg',['-loglevel','error','-y','-i',path.join(__dirname,'reel.mp4'),'-i',`${TMP}/v.wav`,'-map','0:v','-map','1:a','-c:v','copy','-af','loudnorm=I=-15:TP=-1.5:LRA=9','-ar','48000','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart',path.join(__dirname,'reel-no-music.mp4')]);
  fs.rmSync(TMP,{recursive:true})})();

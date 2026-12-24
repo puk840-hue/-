@@ -15,7 +15,7 @@ PAD=[(.35,.75),(.1,.3),(.12,.35),(.12,.45),(.12,.45),(.15,2.1)];t=0;S=[];C=[0]
 for (a,z),l in zip(PAD,d):S.append(round(t+a,3));t+=a+l+z;C.append(round(t,3))
 END=math.ceil(C[-1]*30)/30
 # 낱말이 시작하는 때(원본 파일 기준 초)
-CUE={3:[.5,1.5,2.68],4:[.5,1.4,2.12,2.76],5:[.6,1.6,2.33,3.33]}
+CUE={3:[.5,1.5,2.68],4:[.5,1.4,2.12,2.76],5:[.65,2.05,3.9,5.5]}
 cue={k:[round(S[k-1]+max(0,x-V[k-1][2]),3) for x in v] for k,v in CUE.items()}
 json.dump(dict(C=C,END=END,cue=cue,lines=[dict(at=s,dur=l,env=v[1]) for s,l,v in zip(S,d,V)]),open(sys.argv[2],'w'))
 b=[0.0]*(int(R*END)+1)
