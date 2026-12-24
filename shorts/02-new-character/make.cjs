@@ -58,6 +58,9 @@ function frame(t){gid=0;const s=[hook,reveal,details,faces,works,end][Math.max(0
  const b=await chromium.launch(),at=process.argv.indexOf('--sheet'),sheet=at>0,q=[...cue[3],...cue[4],...cue[5]];
  const list=sheet?[0,.9,C[1]-.1,C[1]+.12,C[1]+.5,C[1]+1.9,C[2]-.02,...q.map((v,i)=>v+(i<4?.45:i<cue[3].length+cue[4].length?.9:1.1)),C[5]+.7,END-1.6,END-.1]:[...Array(N).keys()].map(i=>i/FPS);
  const open=async s=>{const p=await b.newPage({viewport:{width:W,height:H},deviceScaleFactor:s});await p.setContent(`<style>@font-face{font-family:Jua;src:url(data:font/woff2;base64,${font})}body{margin:0}svg{display:block}</style><div id=a style="font-family:Jua">빵쌤</div>`);await p.evaluate(()=>document.fonts.ready);return p},put=(p,t)=>p.evaluate(h=>{document.getElementById('a').innerHTML=h},frame(t));
+ if(process.argv.includes('--first')){ // 첫 장면 이미지: 릴스 비율(9:16)과 피드 비율(4:5)
+  const p=await open(1);await put(p,0);await p.screenshot({path:path.join(__dirname,'first-frame.png')});
+  await p.evaluate(h=>{document.getElementById('a').innerHTML=h},frame(0).replace('translate(540 330)','translate(540 385)'));await p.screenshot({path:path.join(__dirname,'first-frame-feed.png'),clip:{x:0,y:220,width:1080,height:1350}});return b.close()}
  await Promise.all([0,1,2,3].map(async w=>{const p=await open(sheet?.28:1);for(let i=w;i<list.length;i+=4){await put(p,list[i]);await p.screenshot({path:`${TMP}/${String(i).padStart(4,'0')}.jpg`,quality:95,type:'jpeg'})}}));
  if(sheet){x('ffmpeg',['-loglevel','error','-y','-i',`${TMP}/%04d.jpg`,'-vf','tile=8x3','-frames:v','1',process.argv[at+1]]);console.log(C,END,cue);return b.close()}
  const p=await open(1);await put(p,END-1.15);await p.screenshot({path:path.join(__dirname,'cover.png')});await b.close();
